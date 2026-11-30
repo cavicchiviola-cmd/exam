@@ -28,7 +28,7 @@
       color: var(--text);
       line-height: 1.5;
       padding: 16px;
-      max-width: 1100px;
+      max-width: 1240px;
       margin: 0 auto;
     }
 
@@ -75,6 +75,7 @@
     button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
     button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     button.danger { color: var(--red); border-color: rgba(239,68,68,0.3); }
+    button.small { padding: 5px 10px; font-size: 0.8rem; }
 
     /* Stats Bar */
     .stats-grid {
@@ -217,6 +218,57 @@
       color: var(--muted);
     }
 
+    /* Full List & Bulk Edit Table */
+    .bulk-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+    .bulk-bar.hidden { display: none; }
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+    table.full-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 880px;
+      font-size: 0.88rem;
+    }
+    table.full-table th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.full-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    table.full-table tr:last-child td { border-bottom: none; }
+    table.full-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    table.full-table input[type="text"],
+    table.full-table select {
+      padding: 6px 8px;
+      font-size: 0.84rem;
+      min-width: 0;
+      width: 100%;
+    }
+    .row-actions { display: flex; gap: 6px; align-items: center; }
+    .save-feedback { font-size: 0.78rem; color: var(--green); min-width: 58px; }
+
     /* Views */
     .view { display: none; }
     .view.active { display: block; }
@@ -281,6 +333,7 @@
     </div>
     <div class="nav-tabs">
       <button class="tab-btn active" onclick="switchView('list', this)">Elenco & Filtri</button>
+      <button class="tab-btn" onclick="switchView('full', this)">📋 Elenco Completo & Modifica</button>
       <button class="tab-btn" onclick="switchView('shuffle', this)">🎲 Shuffle & Ripetizione</button>
       <button class="tab-btn" onclick="switchView('import', this)">➕ Importa da Chat</button>
       <button class="tab-btn" onclick="switchView('sync', this)">☁️ Sync & Backup</button>
@@ -318,7 +371,70 @@
     <div id="exerciseContainer"></div>
   </div>
 
-  <!-- VIEW 2: SHUFFLE -->
+  <!-- VIEW 2: ELENCO COMPLETO & MODIFICA -->
+  <div id="view-full" class="view">
+    <div class="filters">
+      <input type="text" id="fullSearchInput" placeholder="Cerca in titolo, file, capitolo o nota..." oninput="renderFullTable()" />
+      <select id="fullFilterType" onchange="renderFullTable()">
+        <option value="ALL">Tutti i tipi</option>
+        <option value="exercise">🛠️ Esercizi</option>
+        <option value="theory">📖 Esercizi di teoria</option>
+      </select>
+      <select id="fullFilterStatus" onchange="renderFullTable()">
+        <option value="ALL">Tutti gli stati</option>
+        <option value="todo">⚪ Da fare</option>
+        <option value="red">🔴 Rosso</option>
+        <option value="yellow">🟡 Giallo</option>
+        <option value="green">🟢 Verde</option>
+      </select>
+      <select id="fullSortBy" onchange="renderFullTable()">
+        <option value="updated_desc">Ordina: Recenti prima</option>
+        <option value="file_chapter">Ordina: File → Capitolo</option>
+        <option value="status">Ordina: Stato semaforo</option>
+        <option value="title">Ordina: Titolo (A-Z)</option>
+      </select>
+    </div>
+
+    <div id="bulkBar" class="bulk-bar hidden">
+      <span id="bulkCount" style="font-weight: 600; font-size: 0.88rem;">0 selezionati</span>
+      <select id="bulkStatusSelect">
+        <option value="">-- Cambia stato --</option>
+        <option value="todo">⚪ Da fare</option>
+        <option value="red">🔴 Rosso</option>
+        <option value="yellow">🟡 Giallo</option>
+        <option value="green">🟢 Verde</option>
+      </select>
+      <select id="bulkTypeSelect">
+        <option value="">-- Cambia tipo --</option>
+        <option value="exercise">🛠️ Esercizio</option>
+        <option value="theory">📖 Esercizio di teoria</option>
+      </select>
+      <input type="text" id="bulkChapterInput" placeholder="Nuovo capitolo (opzionale)..." style="max-width: 220px;" />
+      <button class="primary small" onclick="applyBulkEdit()">Applica ai selezionati</button>
+      <button class="danger small" onclick="deleteSelectedItems()">Elimina selezionati</button>
+      <button class="small" onclick="clearSelection()">Deseleziona</button>
+    </div>
+
+    <div class="table-wrap">
+      <table class="full-table">
+        <thead>
+          <tr>
+            <th style="width: 36px;"><input type="checkbox" id="selectAllFull" onchange="toggleSelectAllFull(this.checked)" /></th>
+            <th style="min-width: 230px;">Titolo</th>
+            <th style="min-width: 140px;">File</th>
+            <th style="min-width: 150px;">Capitolo</th>
+            <th style="width: 135px;">Tipo</th>
+            <th style="width: 125px;">Stato</th>
+            <th style="min-width: 170px;">Nota</th>
+            <th style="width: 125px;">Azioni</th>
+          </tr>
+        </thead>
+        <tbody id="fullTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- VIEW 3: SHUFFLE -->
   <div id="view-shuffle" class="view">
     <div class="filters" style="justify-content: center;">
       <select id="shuffleFile">
@@ -347,7 +463,7 @@
     </div>
   </div>
 
-  <!-- VIEW 3: IMPORTA -->
+  <!-- VIEW 4: IMPORTA -->
   <div id="view-import" class="view">
     <div class="card">
       <div class="form-row">
@@ -376,7 +492,7 @@
     </div>
   </div>
 
-  <!-- VIEW 4: SYNC & BACKUP -->
+  <!-- VIEW 5: SYNC & BACKUP -->
   <div id="view-sync" class="view">
     <div class="card">
       <h3 style="margin-bottom: 8px;">☁️ Sincronizzazione Automatica Multi-Dispositivo (GitHub Gist)</h3>
@@ -422,6 +538,7 @@
     let syncCfg = JSON.parse(localStorage.getItem(SYNC_KEY) || '{"token":"","gistId":""}');
     let currentShuffleId = null;
     let pushTimeout = null;
+    let selectedIds = new Set();
 
     function getItemType(ex) {
       return ex && ex.type === 'theory' ? 'theory' : 'exercise';
@@ -454,6 +571,7 @@
       document.getElementById(`view-${viewName}`).classList.add('active');
       if (btnEl) btnEl.classList.add('active');
       if (viewName === 'list') renderList();
+      if (viewName === 'full') renderFullTable();
       if (viewName === 'sync') {
         document.getElementById('ghTokenInput').value = syncCfg.token || '';
         document.getElementById('ghGistIdInput').value = syncCfg.gistId || '';
@@ -537,8 +655,12 @@
               await pushToCloud();
             } else {
               exercises = cloudExercises;
+              selectedIds.clear();
               saveData(true);
               renderList();
+              if (document.getElementById('view-full').classList.contains('active')) {
+                renderFullTable();
+              }
             }
           }
         }
@@ -754,6 +876,208 @@
       `).join('');
     }
 
+    // --- FULL LIST & INLINE / BULK EDIT ---
+    function getFilteredSortedFull() {
+      const q = document.getElementById('fullSearchInput').value.trim().toLowerCase();
+      const fType = document.getElementById('fullFilterType').value;
+      const fStat = document.getElementById('fullFilterStatus').value;
+      const sortBy = document.getElementById('fullSortBy').value;
+
+      const statusOrder = { red: 0, yellow: 1, todo: 2, green: 3 };
+
+      const list = exercises.filter(e => {
+        if (fType !== 'ALL' && getItemType(e) !== fType) return false;
+        if (fStat !== 'ALL' && e.status !== fStat) return false;
+        if (q) {
+          const hay = `${e.title || ''} ${e.file || ''} ${e.chapter || ''} ${e.note || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sortBy === 'file_chapter') {
+          return (a.file || '').localeCompare(b.file || '') ||
+                 (a.chapter || '').localeCompare(b.chapter || '') ||
+                 (a.title || '').localeCompare(b.title || '');
+        }
+        if (sortBy === 'status') {
+          return (statusOrder[a.status] ?? 9) - (statusOrder[b.status] ?? 9) ||
+                 (a.title || '').localeCompare(b.title || '');
+        }
+        if (sortBy === 'title') {
+          return (a.title || '').localeCompare(b.title || '');
+        }
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+
+      return list;
+    }
+
+    function renderFullTable() {
+      const items = getFilteredSortedFull();
+      const tbody = document.getElementById('fullTableBody');
+      updateBulkBar();
+
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:28px;">Nessun elemento trovato.</td></tr>`;
+        document.getElementById('selectAllFull').checked = false;
+        return;
+      }
+
+      const allVisibleSelected = items.every(i => selectedIds.has(i.id));
+      document.getElementById('selectAllFull').checked = allVisibleSelected;
+
+      tbody.innerHTML = items.map(e => {
+        const type = getItemType(e);
+        const checkedAttr = selectedIds.has(e.id) ? 'checked' : '';
+        return `
+          <tr data-id="${e.id}">
+            <td><input type="checkbox" class="row-check" ${checkedAttr} onchange="toggleRowSelect('${e.id}', this.checked)" /></td>
+            <td><input type="text" class="edit-title" value="${escapeHtml(e.title)}" onkeydown="if(event.key==='Enter') saveRowEdit('${e.id}')" /></td>
+            <td><input type="text" class="edit-file" value="${escapeHtml(e.file)}" onkeydown="if(event.key==='Enter') saveRowEdit('${e.id}')" /></td>
+            <td><input type="text" class="edit-chapter" value="${escapeHtml(e.chapter)}" onkeydown="if(event.key==='Enter') saveRowEdit('${e.id}')" /></td>
+            <td>
+              <select class="edit-type" onchange="quickSaveRow('${e.id}')">
+                <option value="exercise" ${type === 'exercise' ? 'selected' : ''}>🛠️ Esercizio</option>
+                <option value="theory" ${type === 'theory' ? 'selected' : ''}>📖 Teoria</option>
+              </select>
+            </td>
+            <td>
+              <select class="edit-status" onchange="quickSaveRow('${e.id}')">
+                <option value="todo" ${e.status === 'todo' ? 'selected' : ''}>⚪ Da fare</option>
+                <option value="red" ${e.status === 'red' ? 'selected' : ''}>🔴 Rosso</option>
+                <option value="yellow" ${e.status === 'yellow' ? 'selected' : ''}>🟡 Giallo</option>
+                <option value="green" ${e.status === 'green' ? 'selected' : ''}>🟢 Verde</option>
+              </select>
+            </td>
+            <td><input type="text" class="edit-note" value="${escapeHtml(e.note || '')}" placeholder="Nota..." onkeydown="if(event.key==='Enter') saveRowEdit('${e.id}')" /></td>
+            <td>
+              <div class="row-actions">
+                <button class="primary small" onclick="saveRowEdit('${e.id}')">Salva</button>
+                <button class="danger small" title="Elimina" onclick="deleteFromFull('${e.id}')">✕</button>
+                <span class="save-feedback" id="fb-${e.id}"></span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function readRowValues(id) {
+      const tr = document.querySelector(`#fullTableBody tr[data-id="${id}"]`);
+      if (!tr) return null;
+      const title = tr.querySelector('.edit-title').value.trim();
+      const file = tr.querySelector('.edit-file').value.trim() || 'File Generale';
+      const chapter = tr.querySelector('.edit-chapter').value.trim() || 'Generale';
+      const type = tr.querySelector('.edit-type').value === 'theory' ? 'theory' : 'exercise';
+      const status = tr.querySelector('.edit-status').value;
+      const note = tr.querySelector('.edit-note').value.trim();
+      return { title, file, chapter, type, status, note };
+    }
+
+    function saveRowEdit(id, showFeedback = true) {
+      const ex = exercises.find(e => e.id === id);
+      const vals = readRowValues(id);
+      if (!ex || !vals) return;
+      if (!vals.title) {
+        alert('Il titolo non può essere vuoto.');
+        return;
+      }
+
+      ex.title = vals.title;
+      ex.file = vals.file;
+      ex.chapter = vals.chapter;
+      ex.type = vals.type;
+      ex.status = vals.status;
+      ex.note = vals.note;
+      ex.updatedAt = Date.now();
+
+      saveData();
+
+      if (showFeedback) {
+        const fb = document.getElementById(`fb-${id}`);
+        if (fb) {
+          fb.textContent = '✓ Salvato';
+          setTimeout(() => { if (fb) fb.textContent = ''; }, 1400);
+        }
+      }
+    }
+
+    function quickSaveRow(id) {
+      saveRowEdit(id, true);
+    }
+
+    function deleteFromFull(id) {
+      if (!confirm('Eliminare definitivamente questo elemento?')) return;
+      exercises = exercises.filter(e => e.id !== id);
+      selectedIds.delete(id);
+      saveData();
+      renderFullTable();
+    }
+
+    function toggleRowSelect(id, checked) {
+      if (checked) selectedIds.add(id);
+      else selectedIds.delete(id);
+      updateBulkBar();
+    }
+
+    function toggleSelectAllFull(checked) {
+      const items = getFilteredSortedFull();
+      if (checked) items.forEach(i => selectedIds.add(i.id));
+      else items.forEach(i => selectedIds.delete(i.id));
+      renderFullTable();
+    }
+
+    function clearSelection() {
+      selectedIds.clear();
+      renderFullTable();
+    }
+
+    function updateBulkBar() {
+      const bar = document.getElementById('bulkBar');
+      const countEl = document.getElementById('bulkCount');
+      const n = selectedIds.size;
+      countEl.textContent = `${n} selezionat${n === 1 ? 'o' : 'i'}`;
+      bar.classList.toggle('hidden', n === 0);
+    }
+
+    function applyBulkEdit() {
+      if (!selectedIds.size) return;
+      const newStatus = document.getElementById('bulkStatusSelect').value;
+      const newType = document.getElementById('bulkTypeSelect').value;
+      const newChapter = document.getElementById('bulkChapterInput').value.trim();
+
+      if (!newStatus && !newType && !newChapter) {
+        return alert('Scegli almeno un campo da aggiornare (Stato, Tipo o Capitolo).');
+      }
+
+      const now = Date.now();
+      exercises.forEach(ex => {
+        if (!selectedIds.has(ex.id)) return;
+        if (newStatus) ex.status = newStatus;
+        if (newType) ex.type = newType;
+        if (newChapter) ex.chapter = newChapter;
+        ex.updatedAt = now;
+      });
+
+      document.getElementById('bulkStatusSelect').value = '';
+      document.getElementById('bulkTypeSelect').value = '';
+      document.getElementById('bulkChapterInput').value = '';
+
+      saveData();
+      renderFullTable();
+    }
+
+    function deleteSelectedItems() {
+      if (!selectedIds.size) return;
+      if (!confirm(`Eliminare ${selectedIds.size} element${selectedIds.size === 1 ? 'o' : 'i'} selezionat${selectedIds.size === 1 ? 'o' : 'i'}?`)) return;
+      exercises = exercises.filter(ex => !selectedIds.has(ex.id));
+      selectedIds.clear();
+      saveData();
+      renderFullTable();
+    }
+
     function toggleItemType(id) {
       const ex = exercises.find(e => e.id === id);
       if (!ex) return;
@@ -787,6 +1111,7 @@
     function deleteEx(id) {
       if (!confirm('Eliminare questo elemento?')) return;
       exercises = exercises.filter(e => e.id !== id);
+      selectedIds.delete(id);
       saveData();
       renderList();
     }
@@ -892,8 +1217,12 @@
           const imported = JSON.parse(e.target.result);
           if (Array.isArray(imported)) {
             exercises = imported;
+            selectedIds.clear();
             saveData();
             renderList();
+            if (document.getElementById('view-full').classList.contains('active')) {
+              renderFullTable();
+            }
             alert('Backup ripristinato!');
           }
         } catch {
@@ -906,8 +1235,12 @@
     function clearAllData() {
       if (confirm('Cancellare TUTTI gli elementi salvati?')) {
         exercises = [];
+        selectedIds.clear();
         saveData();
         renderList();
+        if (document.getElementById('view-full').classList.contains('active')) {
+          renderFullTable();
+        }
       }
     }
 
