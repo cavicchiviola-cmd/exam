@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ExamTracker — Semaforo Esercizi (Cloud Sync)</title>
+  <title>ExamTracker — Semaforo, Teoria & Flashcards LaTeX</title>
+
+  <!-- KaTeX per rendering formule LaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
   <style>
     :root {
       --bg: #0f1115;
@@ -21,7 +27,7 @@
       --theory: #a855f7;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
@@ -218,7 +224,7 @@
       color: var(--muted);
     }
 
-    /* Full List & Bulk Edit Table */
+    /* Table */
     .bulk-bar {
       display: flex;
       flex-wrap: wrap;
@@ -240,7 +246,7 @@
     table.full-table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 880px;
+      min-width: 820px;
       font-size: 0.88rem;
     }
     table.full-table th {
@@ -260,7 +266,8 @@
     table.full-table tr:last-child td { border-bottom: none; }
     table.full-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
     table.full-table input[type="text"],
-    table.full-table select {
+    table.full-table select,
+    table.full-table textarea {
       padding: 6px 8px;
       font-size: 0.84rem;
       min-width: 0;
@@ -273,18 +280,60 @@
     .view { display: none; }
     .view.active { display: block; }
 
-    /* Shuffle Card */
+    /* Shuffle & Flashcards */
     .shuffle-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 28px;
       text-align: center;
-      max-width: 680px;
+      max-width: 760px;
       margin: 20px auto;
     }
     .shuffle-meta { color: #60a5fa; font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; }
-    .shuffle-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 14px; }
+    .shuffle-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      white-space: pre-line;
+      overflow-x: auto;
+    }
+    .fc-back {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      text-align: left;
+      white-space: pre-line;
+      font-size: 1rem;
+      overflow-x: auto;
+    }
+    .fc-preview-box {
+      margin-top: 8px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      font-size: 0.92rem;
+      white-space: pre-line;
+      min-height: 44px;
+    }
+    .fc-meta-pills {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .fc-tag {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 99px;
+    }
     .shuffle-note-input {
       width: 100%;
       max-width: 480px;
@@ -304,6 +353,11 @@
       border: none;
       color: #fff;
     }
+    .kbd-hint {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
 
     /* Cards & Forms */
     .card {
@@ -320,8 +374,13 @@
     }
     .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
-    textarea { width: 100%; min-height: 200px; resize: vertical; font-family: monospace; }
+    textarea { width: 100%; min-height: 180px; resize: vertical; font-family: monospace; }
     .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+    .sub-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+
+    /* KaTeX dark mode readability */
+    .katex { font-size: 1.08em; }
+    .katex-display { margin: 0.6em 0; overflow-x: auto; overflow-y: hidden; }
   </style>
 </head>
 <body>
@@ -334,8 +393,9 @@
     <div class="nav-tabs">
       <button class="tab-btn active" onclick="switchView('list', this)">Elenco & Filtri</button>
       <button class="tab-btn" onclick="switchView('full', this)">📋 Elenco Completo & Modifica</button>
+      <button class="tab-btn" onclick="switchView('flashcards', this)">🃏 Flashcards (SRS)</button>
       <button class="tab-btn" onclick="switchView('shuffle', this)">🎲 Shuffle & Ripetizione</button>
-      <button class="tab-btn" onclick="switchView('import', this)">➕ Importa da Chat</button>
+      <button class="tab-btn" onclick="switchView('import', this)">➕ Importa Esercizi</button>
       <button class="tab-btn" onclick="switchView('sync', this)">☁️ Sync & Backup</button>
     </div>
   </header>
@@ -347,7 +407,7 @@
   <!-- VIEW 1: ELENCO -->
   <div id="view-list" class="view active">
     <div class="filters">
-      <select id="filterFile" onchange="renderList()">
+      <select id="filterFile" onchange="onFilterFileChange()">
         <option value="ALL">Tutti i File</option>
       </select>
       <select id="filterChapter" onchange="renderList()">
@@ -434,10 +494,111 @@
     </div>
   </div>
 
-  <!-- VIEW 3: SHUFFLE -->
+  <!-- VIEW 3: FLASHCARDS TEORIA (SRS IN STILE ANKI + LATEX) -->
+  <div id="view-flashcards" class="view">
+    <div class="sub-tabs">
+      <button id="fcSubBtn-study" class="small active" onclick="switchFcSub('study', this)">🎯 Studio & Ripasso</button>
+      <button id="fcSubBtn-add" class="small" onclick="switchFcSub('add', this)">➕ Aggiungi / Importa</button>
+      <button id="fcSubBtn-manage" class="small" onclick="switchFcSub('manage', this)">✏️ Gestisci & Modifica</button>
+    </div>
+
+    <div id="fcSummaryBar" class="stats-grid" style="margin-bottom: 14px;"></div>
+
+    <!-- Sub-vista Studio -->
+    <div id="fc-sub-study">
+      <div class="filters">
+        <select id="fcChapterFilter" onchange="startFcQueue()">
+          <option value="ALL">Tutti i Capitoli</option>
+        </select>
+        <select id="fcQueueMode" onchange="startFcQueue()">
+          <option value="DUE_AND_NEW">📅 Dovute oggi + Nuove (Consigliato)</option>
+          <option value="DUE_ONLY">⏰ Solo Scadute (da ripassare ora)</option>
+          <option value="NEW_ONLY">✨ Solo Nuove (mai ripassate)</option>
+          <option value="SHUFFLE_ALL">🎲 Shuffle tutte le carte (anche non scadute)</option>
+        </select>
+        <button class="primary" onclick="startFcQueue(true)">🔀 Mescola Coda</button>
+      </div>
+
+      <div class="shuffle-box" id="fcStudyBox">
+        <p style="color: var(--muted);">Caricamento coda flashcard...</p>
+      </div>
+    </div>
+
+    <!-- Sub-vista Aggiungi / Importa -->
+    <div id="fc-sub-add" style="display:none;">
+      <div class="card">
+        <h3 style="margin-bottom: 12px;">Nuova Flashcard Singola (Supporta LaTeX: <code>$...$</code> e <code>$$...$$</code>)</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Capitolo (es. Capitolo 1)</label>
+            <input type="text" id="fcSingleChapter" list="fcChaptersDatalist" placeholder="Es. Capitolo 1" style="width:100%;" />
+            <datalist id="fcChaptersDatalist"></datalist>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Fronte (Domanda / Concetto / Formula da ricavare)</label>
+            <textarea id="fcSingleFront" style="min-height: 95px;" placeholder="Scrivi qui il fronte (usa $...$ o $$...$$ per LaTeX)..." oninput="updateSingleFcPreview()"></textarea>
+            <div class="hint">Anteprima LaTeX Fronte:</div>
+            <div class="fc-preview-box" id="fcPreviewFront"></div>
+          </div>
+          <div class="form-group">
+            <label>Retro (Risposta / Dimostrazione / Formula)</label>
+            <textarea id="fcSingleBack" style="min-height: 95px;" placeholder="Scrivi qui il retro (usa $...$ o $$...$$ per LaTeX)..." oninput="updateSingleFcPreview()"></textarea>
+            <div class="hint">Anteprima LaTeX Retro:</div>
+            <div class="fc-preview-box" id="fcPreviewBack"></div>
+          </div>
+        </div>
+        <button class="primary" onclick="addSingleFlashcard()">Salva Flashcard</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 8px;">Importa Blocco di Flashcard</h3>
+        <div class="form-group">
+          <label>Capitolo predefinito (se non indicato nel testo)</label>
+          <input type="text" id="fcImportDefaultChapter" list="fcChaptersDatalist" placeholder="Es. Capitolo 1" style="width:100%;" />
+        </div>
+        <div class="form-group">
+          <label>Incolla le tue flashcard</label>
+          <textarea id="fcImportText" placeholder="## Capitolo 1
+Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula $$\int_a^b f(x)\,dx$$"></textarea>
+          <div class="hint">
+            💡 Formati supportati: righe con <code>#</code> / <code>##</code> / <code>Capitolo ...</code> impostano il capitolo; singola riga con <code>::</code> separa Fronte e Retro; oppure coppie <code>D: ...</code> / <code>R: ...</code>. Le formule LaTeX tra <code>$...$</code> e <code>$$...$$</code> vengono mantenute intatte.
+          </div>
+        </div>
+        <button class="primary" onclick="importFlashcardsText()">Importa Flashcard</button>
+      </div>
+    </div>
+
+    <!-- Sub-vista Gestisci & Modifica -->
+    <div id="fc-sub-manage" style="display:none;">
+      <div class="filters">
+        <select id="fcManageChapter" onchange="renderFcManageTable()">
+          <option value="ALL">Tutti i Capitoli</option>
+        </select>
+        <input type="text" id="fcManageSearch" placeholder="Cerca in fronte, retro o capitolo..." oninput="renderFcManageTable()" />
+      </div>
+      <div class="table-wrap">
+        <table class="full-table">
+          <thead>
+            <tr>
+              <th style="min-width: 140px;">Capitolo</th>
+              <th style="min-width: 240px;">Fronte (LaTeX raw)</th>
+              <th style="min-width: 260px;">Retro (LaTeX raw)</th>
+              <th style="width: 130px;">Prossimo ripasso</th>
+              <th style="width: 115px;">Azioni</th>
+            </tr>
+          </thead>
+          <tbody id="fcManageBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 4: SHUFFLE -->
   <div id="view-shuffle" class="view">
     <div class="filters" style="justify-content: center;">
-      <select id="shuffleFile">
+      <select id="shuffleFile" onchange="onShuffleFileChange()">
         <option value="ALL">Tutti i File</option>
       </select>
       <select id="shuffleChapter">
@@ -463,7 +624,7 @@
     </div>
   </div>
 
-  <!-- VIEW 4: IMPORTA -->
+  <!-- VIEW 5: IMPORTA -->
   <div id="view-import" class="view">
     <div class="card">
       <div class="form-row">
@@ -481,23 +642,22 @@
       </div>
       <div class="form-group">
         <label>Incolla qui i titoli estratti dalla chat (divisi per capitoli)</label>
-        <textarea id="importText" placeholder="## Capitolo 1 - Bilanci
-- Esercizio 1.1: Reattore CSTR
-- [teoria] Dimostrazione bilancio di massa in regime stazionario"></textarea>
+        <textarea id="importText" placeholder="## Capitolo 1
+- Esercizio 1.1: Titolo esercizio"></textarea>
         <div class="hint">
-          💡 Le righe che iniziano con <code>#</code>, <code>##</code> o <code>Capitolo</code> definiscono il capitolo. Puoi anche forzare il tipo sulla singola riga con <code>[teoria]</code> o <code>[esercizio]</code>.
+          💡 Le righe che iniziano con <code>#</code>, <code>##</code> o <code>Capitolo</code> definiscono il capitolo. Puoi anche forzare il tipo sulla singola riga con <code>[teoria]</code> o <code>[esercizio]</code>. I duplicati nello stesso file/capitolo vengono ignorati automaticamente.
         </div>
       </div>
       <button class="primary" onclick="processImport()">Importa Esercizi</button>
     </div>
   </div>
 
-  <!-- VIEW 5: SYNC & BACKUP -->
+  <!-- VIEW 6: SYNC & BACKUP -->
   <div id="view-sync" class="view">
     <div class="card">
       <h3 style="margin-bottom: 8px;">☁️ Sincronizzazione Automatica Multi-Dispositivo (GitHub Gist)</h3>
       <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 16px;">
-        Inserisci il tuo <strong>GitHub Personal Access Token</strong> (con permesso <code>gist</code>). L'app creerà automaticamente un Gist privato chiamato <code>exam_tracker_db.json</code> e lo sincronizzerà su tutti i tuoi dispositivi.
+        Inserisci il tuo <strong>GitHub Personal Access Token</strong> (con permesso <code>gist</code>). L'app sincronizzerà <code>exam_tracker_db.json</code> e <code>exam_tracker_flashcards.json</code> su tutti i tuoi dispositivi.
       </p>
       <div class="form-group">
         <label>GitHub Personal Access Token (ghp_...)</label>
@@ -517,7 +677,7 @@
     <div class="card">
       <h3 style="margin-bottom: 8px;">💾 Backup Locale (JSON)</h3>
       <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;">
-        <button onclick="exportJSON()">⬇️ Scarica Backup JSON</button>
+        <button onclick="exportJSON()">⬇️ Scarica Backup JSON (Esercizi + Flashcards)</button>
         <label style="display: inline-block; margin: 0;">
           <span style="display: inline-block; background: var(--surface-2); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.9rem;">
             ⬆️ Carica Backup JSON
@@ -531,14 +691,45 @@
 
   <script>
     const STORAGE_KEY = 'exam_tracker_v1';
+    const FC_STORAGE_KEY = 'exam_tracker_flashcards_v1';
+    const COLLAPSED_KEY = 'exam_tracker_collapsed_groups';
     const SYNC_KEY = 'exam_tracker_sync_cfg';
     const GIST_FILENAME = 'exam_tracker_db.json';
+    const FC_GIST_FILENAME = 'exam_tracker_flashcards.json';
 
     let exercises = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let flashcards = JSON.parse(localStorage.getItem(FC_STORAGE_KEY) || '[]');
+    let collapsedGroups = new Set(JSON.parse(localStorage.getItem(COLLAPSED_KEY) || '[]'));
     let syncCfg = JSON.parse(localStorage.getItem(SYNC_KEY) || '{"token":"","gistId":""}');
     let currentShuffleId = null;
     let pushTimeout = null;
     let selectedIds = new Set();
+
+    // Flashcard session state
+    let fcQueue = [];
+    let fcCurrentId = null;
+    let fcRevealed = false;
+
+    function genId(prefix = '') {
+      return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function renderMathIn(el) {
+      if (!el || typeof window.renderMathInElement !== 'function') return;
+      try {
+        window.renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '\\[', right: '\\]', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false }
+          ],
+          throwOnError: false
+        });
+      } catch (err) {
+        console.warn('KaTeX render warning:', err);
+      }
+    }
 
     function getItemType(ex) {
       return ex && ex.type === 'theory' ? 'theory' : 'exercise';
@@ -556,10 +747,17 @@
       badge.textContent = text;
     }
 
+    function saveCollapsedGroups() {
+      localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsedGroups]));
+    }
+
     function saveData(skipPush = false) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(exercises));
+      localStorage.setItem(FC_STORAGE_KEY, JSON.stringify(flashcards));
       updateStats();
       updateDropdowns();
+      updateFcDropdowns();
+      renderFcSummary();
       if (!skipPush && syncCfg.token) {
         schedulePush();
       }
@@ -572,10 +770,33 @@
       if (btnEl) btnEl.classList.add('active');
       if (viewName === 'list') renderList();
       if (viewName === 'full') renderFullTable();
+      if (viewName === 'flashcards') {
+        updateFcDropdowns();
+        renderFcSummary();
+        startFcQueue();
+        renderFcManageTable();
+      }
       if (viewName === 'sync') {
         document.getElementById('ghTokenInput').value = syncCfg.token || '';
         document.getElementById('ghGistIdInput').value = syncCfg.gistId || '';
       }
+    }
+
+    // --- MERGE INTELLIGENTE LOCALE <-> CLOUD ---
+    function mergeByUpdatedAt(localArr, cloudArr, normalizer = x => x) {
+      const map = new Map();
+      for (const item of localArr) {
+        if (item && item.id) map.set(item.id, normalizer(item));
+      }
+      for (const rawCloud of cloudArr) {
+        if (!rawCloud || !rawCloud.id) continue;
+        const cItem = normalizer(rawCloud);
+        const lItem = map.get(cItem.id);
+        if (!lItem || (cItem.updatedAt || 0) >= (lItem.updatedAt || 0)) {
+          map.set(cItem.id, cItem);
+        }
+      }
+      return [...map.values()];
     }
 
     // --- GITHUB GIST SYNC ENGINE ---
@@ -614,7 +835,7 @@
           });
           if (!res.ok) throw new Error('Token non valido o errore rete');
           const gists = await res.json();
-          const found = gists.find(g => g.files && g.files[GIST_FILENAME]);
+          const found = gists.find(g => g.files && (g.files[GIST_FILENAME] || g.files[FC_GIST_FILENAME]));
           if (found) {
             syncCfg.gistId = found.id;
             localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg));
@@ -647,25 +868,47 @@
         if (!res.ok) throw new Error('Impossibile leggere il Gist');
         const data = await res.json();
         const fileObj = data.files[GIST_FILENAME];
+        const fcFileObj = data.files[FC_GIST_FILENAME];
+
+        let needsPushBack = false;
 
         if (fileObj && fileObj.content) {
           const cloudExercises = JSON.parse(fileObj.content);
           if (Array.isArray(cloudExercises)) {
-            if (cloudExercises.length === 0 && exercises.length > 0) {
-              await pushToCloud();
-            } else {
-              exercises = cloudExercises;
-              selectedIds.clear();
-              saveData(true);
-              renderList();
-              if (document.getElementById('view-full').classList.contains('active')) {
-                renderFullTable();
-              }
-            }
+            const mergedEx = mergeByUpdatedAt(exercises, cloudExercises);
+            if (mergedEx.length !== cloudExercises.length) needsPushBack = true;
+            exercises = mergedEx;
+            selectedIds.clear();
           }
+        } else if (exercises.length > 0) {
+          needsPushBack = true;
         }
+
+        if (fcFileObj && fcFileObj.content) {
+          const cloudFc = JSON.parse(fcFileObj.content);
+          if (Array.isArray(cloudFc)) {
+            const mergedFc = mergeByUpdatedAt(flashcards, cloudFc, normalizeCard);
+            if (mergedFc.length !== cloudFc.length) needsPushBack = true;
+            flashcards = mergedFc;
+          }
+        } else if (flashcards.length > 0) {
+          needsPushBack = true;
+        }
+
+        saveData(true);
+        if (needsPushBack) {
+          await pushToCloud();
+        }
+
+        renderList();
+        if (document.getElementById('view-full').classList.contains('active')) renderFullTable();
+        if (document.getElementById('view-flashcards').classList.contains('active')) {
+          startFcQueue();
+          renderFcManageTable();
+        }
+
         setSyncBadge('ok', '☁️ Sincronizzato');
-        if (showAlert) alert('Dati aggiornati dal cloud!');
+        if (showAlert) alert('Dati sincronizzati con il cloud!');
       } catch (err) {
         console.error(err);
         setSyncBadge('err', 'Errore download');
@@ -683,6 +926,9 @@
         files: {
           [GIST_FILENAME]: {
             content: JSON.stringify(exercises, null, 2)
+          },
+          [FC_GIST_FILENAME]: {
+            content: JSON.stringify(flashcards, null, 2)
           }
         }
       };
@@ -716,16 +962,435 @@
       }
     }
 
-    // --- IMPORT PARSER ---
+    // --- FLASHCARDS (ANKI-LIKE SM-2 ENGINE + LATEX) ---
+    function normalizeCard(c) {
+      return {
+        id: c.id || genId('fc_'),
+        chapter: (c.chapter || 'Capitolo 1').trim(),
+        front: (c.front || '').trim(),
+        back: (c.back || '').trim(),
+        reps: typeof c.reps === 'number' ? c.reps : 0,
+        interval: typeof c.interval === 'number' ? c.interval : 0,
+        ease: typeof c.ease === 'number' ? c.ease : 2.5,
+        dueAt: typeof c.dueAt === 'number' ? c.dueAt : 0,
+        updatedAt: typeof c.updatedAt === 'number' ? c.updatedAt : Date.now()
+      };
+    }
+
+    function updateSingleFcPreview() {
+      const fBox = document.getElementById('fcPreviewFront');
+      const bBox = document.getElementById('fcPreviewBack');
+      if (!fBox || !bBox) return;
+      fBox.textContent = document.getElementById('fcSingleFront').value;
+      bBox.textContent = document.getElementById('fcSingleBack').value;
+      renderMathIn(fBox);
+      renderMathIn(bBox);
+    }
+
+    function switchFcSub(sub, btnEl) {
+      ['study', 'add', 'manage'].forEach(name => {
+        document.getElementById(`fc-sub-${name}`).style.display = name === sub ? 'block' : 'none';
+        const b = document.getElementById(`fcSubBtn-${name}`);
+        if (b) b.classList.remove('active');
+      });
+      if (btnEl) btnEl.classList.add('active');
+      if (sub === 'study') startFcQueue();
+      if (sub === 'add') updateSingleFcPreview();
+      if (sub === 'manage') renderFcManageTable();
+    }
+
+    function updateFcDropdowns() {
+      const chapters = [...new Set(flashcards.map(c => c.chapter || 'Capitolo 1'))]
+        .sort((a, b) => a.localeCompare(b, 'it', { numeric: true }));
+
+      ['fcChapterFilter', 'fcManageChapter'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = `<option value="ALL">Tutti i Capitoli (${chapters.length})</option>` +
+          chapters.map(ch => `<option value="${escapeHtml(ch)}">${escapeHtml(ch)}</option>`).join('');
+        if (chapters.includes(prev)) el.value = prev;
+      });
+
+      const dl = document.getElementById('fcChaptersDatalist');
+      if (dl) {
+        dl.innerHTML = chapters.map(ch => `<option value="${escapeHtml(ch)}"></option>`).join('');
+      }
+    }
+
+    function renderFcSummary() {
+      const now = Date.now();
+      const total = flashcards.length;
+      const due = flashcards.filter(c => (c.dueAt || 0) <= now).length;
+      const fresh = flashcards.filter(c => (c.reps || 0) === 0).length;
+      const learned = flashcards.filter(c => (c.interval || 0) >= 7).length;
+
+      document.getElementById('fcSummaryBar').innerHTML = `
+        <div class="stat-card"><div class="stat-val">${total}</div><div class="stat-lbl">Flashcard totali</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--yellow)">${due}</div><div class="stat-lbl">Da ripassare ora</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:#60a5fa">${fresh}</div><div class="stat-lbl">Nuove</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--green)">${learned}</div><div class="stat-lbl">Consolidate (≥7gg)</div></div>
+      `;
+    }
+
+    function addSingleFlashcard() {
+      const chapter = (document.getElementById('fcSingleChapter').value || 'Capitolo 1').trim();
+      const front = document.getElementById('fcSingleFront').value.trim();
+      const back = document.getElementById('fcSingleBack').value.trim();
+
+      if (!front || !back) {
+        return alert('Inserisci sia il Fronte (domanda/concetto) sia il Retro (risposta).');
+      }
+
+      flashcards.push(normalizeCard({
+        id: genId('fc_'),
+        chapter,
+        front,
+        back,
+        reps: 0,
+        interval: 0,
+        ease: 2.5,
+        dueAt: Date.now(),
+        updatedAt: Date.now()
+      }));
+
+      document.getElementById('fcSingleFront').value = '';
+      document.getElementById('fcSingleBack').value = '';
+      updateSingleFcPreview();
+      saveData();
+      alert('Flashcard salvata!');
+    }
+
+    function importFlashcardsText() {
+      const defaultChapter = (document.getElementById('fcImportDefaultChapter').value || 'Capitolo 1').trim();
+      const raw = document.getElementById('fcImportText').value.trim();
+      if (!raw) return alert('Incolla almeno una flashcard da importare.');
+
+      let currentChapter = defaultChapter;
+      let added = 0;
+
+      const existingKeys = new Set(
+        flashcards.map(c => `${c.chapter.toLowerCase()}|||${c.front.toLowerCase()}`)
+      );
+
+      const lines = raw.split('\n');
+      let pendingQ = null;
+
+      function pushCard(front, back, chap) {
+        const f = (front || '').trim();
+        const b = (back || '').trim();
+        const ch = (chap || defaultChapter).trim();
+        if (!f || !b) return;
+        const key = `${ch.toLowerCase()}|||${f.toLowerCase()}`;
+        if (existingKeys.has(key)) return;
+        existingKeys.add(key);
+
+        flashcards.push(normalizeCard({
+          id: genId('fc_'),
+          chapter: ch,
+          front: f,
+          back: b,
+          reps: 0,
+          interval: 0,
+          ease: 2.5,
+          dueAt: Date.now(),
+          updatedAt: Date.now()
+        }));
+        added++;
+      }
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+
+        if (/^#{1,4}\s+/.test(line) || /^capitolo\s+\d+/i.test(line)) {
+          pendingQ = null;
+          currentChapter = line.replace(/^#{1,4}\s+/, '').replace(/\*\*/g, '').trim();
+          continue;
+        }
+
+        if (line.includes('::')) {
+          const idx = line.indexOf('::');
+          const front = line.slice(0, idx).replace(/^[-*•]\s*/, '').trim();
+          const back = line.slice(idx + 2).trim();
+          pushCard(front, back, currentChapter);
+          pendingQ = null;
+          continue;
+        }
+
+        if (/^(d|domanda|q|fronte)\s*[:\-]\s*/i.test(line)) {
+          pendingQ = line.replace(/^(d|domanda|q|fronte)\s*[:\-]\s*/i, '').trim();
+          continue;
+        }
+
+        if (/^(r|risposta|a|retro)\s*[:\-]\s*/i.test(line) && pendingQ) {
+          const ans = line.replace(/^(r|risposta|a|retro)\s*[:\-]\s*/i, '').trim();
+          pushCard(pendingQ, ans, currentChapter);
+          pendingQ = null;
+          continue;
+        }
+      }
+
+      if (!added) {
+        return alert('Nessuna nuova flashcard importata (controlla il formato "Fronte :: Retro" o eventuali duplicati).');
+      }
+
+      document.getElementById('fcImportText').value = '';
+      saveData();
+      alert(`Importate ${added} flashcard!`);
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startFcQueue(forceShuffle = false) {
+      const chap = document.getElementById('fcChapterFilter')?.value || 'ALL';
+      const mode = document.getElementById('fcQueueMode')?.value || 'DUE_AND_NEW';
+      const now = Date.now();
+
+      let pool = flashcards.map(normalizeCard).filter(c => chap === 'ALL' || c.chapter === chap);
+
+      if (mode === 'DUE_ONLY') {
+        pool = pool.filter(c => c.dueAt <= now);
+      } else if (mode === 'NEW_ONLY') {
+        pool = pool.filter(c => c.reps === 0);
+      } else if (mode === 'DUE_AND_NEW') {
+        pool = pool.filter(c => c.dueAt <= now || c.reps === 0);
+      }
+
+      if (mode === 'SHUFFLE_ALL' || forceShuffle) {
+        pool = shuffleArray(pool);
+      } else {
+        pool.sort((a, b) => (a.dueAt || 0) - (b.dueAt || 0));
+      }
+
+      fcQueue = pool.map(c => c.id);
+      fcCurrentId = fcQueue.length ? fcQueue[0] : null;
+      fcRevealed = false;
+      renderFcCard();
+    }
+
+    function computeNextSchedule(card, quality) {
+      let reps = card.reps || 0;
+      let interval = card.interval || 0;
+      let ease = typeof card.ease === 'number' ? card.ease : 2.5;
+
+      if (quality === 'again') {
+        reps = 0;
+        interval = 0;
+        ease = Math.max(1.3, ease - 0.2);
+      } else if (quality === 'hard') {
+        ease = Math.max(1.3, ease - 0.15);
+        interval = reps === 0 ? 0.5 : Math.max(1, Math.round(interval * 1.2));
+        reps += 1;
+      } else if (quality === 'good') {
+        if (reps === 0) interval = 1;
+        else if (reps === 1) interval = 6;
+        else interval = Math.max(1, Math.round(interval * ease));
+        reps += 1;
+      } else if (quality === 'easy') {
+        ease = ease + 0.15;
+        if (reps === 0) interval = 4;
+        else interval = Math.max(2, Math.round(interval * ease * 1.3));
+        reps += 1;
+      }
+
+      const dayMs = 24 * 60 * 60 * 1000;
+      const dueAt = quality === 'again'
+        ? Date.now() + 2 * 60 * 1000
+        : Date.now() + Math.round(interval * dayMs);
+
+      return { reps, interval, ease, dueAt, updatedAt: Date.now() };
+    }
+
+    function formatIntervalHint(card, quality) {
+      const sim = computeNextSchedule(card, quality);
+      if (quality === 'again') return 'tra 2 min';
+      if (sim.interval < 1) return `${Math.round(sim.interval * 24)} ore`;
+      return `${sim.interval} ${sim.interval === 1 ? 'giorno' : 'giorni'}`;
+    }
+
+    function renderFcCard() {
+      const box = document.getElementById('fcStudyBox');
+      if (!box) return;
+
+      if (!flashcards.length) {
+        box.innerHTML = `<p style="color:var(--muted);">Non hai ancora inserito flashcard. Vai su <strong>➕ Aggiungi / Importa</strong> per creare il tuo mazzo.</p>`;
+        return;
+      }
+
+      if (!fcCurrentId) {
+        box.innerHTML = `
+          <div style="font-size:1.15rem; font-weight:600; margin-bottom:10px; color:var(--green);">🎉 Hai completato le carte in coda per questo filtro!</div>
+          <p style="color:var(--muted); margin-bottom:16px;">Puoi cambiare capitolo oppure avviare uno <strong>Shuffle tutte le carte</strong> per un ripasso extra.</p>
+          <button class="primary" onclick="document.getElementById('fcQueueMode').value='SHUFFLE_ALL'; startFcQueue(true);">🎲 Ripassa tutte in Shuffle</button>
+        `;
+        return;
+      }
+
+      const idx = flashcards.findIndex(c => c.id === fcCurrentId);
+      if (idx === -1) {
+        fcQueue.shift();
+        fcCurrentId = fcQueue[0] || null;
+        return renderFcCard();
+      }
+
+      const card = normalizeCard(flashcards[idx]);
+      const remaining = fcQueue.length;
+
+      box.innerHTML = `
+        <div class="shuffle-meta">${escapeHtml(card.chapter)} • Carte in coda: ${remaining}</div>
+        <div class="fc-meta-pills">
+          <span class="fc-tag">Ripetizioni: ${card.reps}</span>
+          <span class="fc-tag">Intervallo attuale: ${card.interval ? card.interval + ' gg' : 'Nuova'}</span>
+          <span class="fc-tag">Facilità: ${card.ease.toFixed(2)}</span>
+        </div>
+        <div class="shuffle-title" id="fcActiveFront">${escapeHtml(card.front)}</div>
+        ${!fcRevealed
+          ? `<button class="primary" onclick="revealFcBack()">Mostra Risposta</button>
+             <div class="kbd-hint">Scorciatoia: <strong>Spazio</strong> per mostrare la risposta</div>`
+          : `
+            <div class="fc-back" id="fcActiveBack">${escapeHtml(card.back)}</div>
+            <div class="shuffle-actions" style="margin-top: 20px;">
+              <button class="btn-status" style="background:var(--red)" onclick="rateFlashcard('${card.id}', 'again')">
+                🔴 [1] Ancora<br><span style="font-size:0.75rem; font-weight:400;">(${formatIntervalHint(card, 'again')})</span>
+              </button>
+              <button class="btn-status" style="background:var(--yellow)" onclick="rateFlashcard('${card.id}', 'hard')">
+                🟡 [2] Difficile<br><span style="font-size:0.75rem; font-weight:400;">(${formatIntervalHint(card, 'hard')})</span>
+              </button>
+              <button class="btn-status" style="background:var(--green)" onclick="rateFlashcard('${card.id}', 'good')">
+                🟢 [3] Buono<br><span style="font-size:0.75rem; font-weight:400;">(${formatIntervalHint(card, 'good')})</span>
+              </button>
+              <button class="btn-status" style="background:var(--accent)" onclick="rateFlashcard('${card.id}', 'easy')">
+                🔵 [4] Facile<br><span style="font-size:0.75rem; font-weight:400;">(${formatIntervalHint(card, 'easy')})</span>
+              </button>
+            </div>
+            <div class="kbd-hint">Scorciatoie: <strong>1</strong> Ancora • <strong>2</strong> Difficile • <strong>3</strong> Buono • <strong>4</strong> Facile</div>
+          `
+        }
+      `;
+
+      renderMathIn(box);
+    }
+
+    function revealFcBack() {
+      fcRevealed = true;
+      renderFcCard();
+    }
+
+    function rateFlashcard(id, quality) {
+      const idx = flashcards.findIndex(c => c.id === id);
+      if (idx === -1) return;
+
+      const updated = { ...normalizeCard(flashcards[idx]), ...computeNextSchedule(flashcards[idx], quality) };
+      flashcards[idx] = updated;
+      saveData();
+
+      fcQueue = fcQueue.filter(cid => cid !== id);
+      if (quality === 'again') {
+        fcQueue.push(id);
+      }
+
+      fcCurrentId = fcQueue[0] || null;
+      fcRevealed = false;
+      renderFcCard();
+    }
+
+    function renderFcManageTable() {
+      const tbody = document.getElementById('fcManageBody');
+      if (!tbody) return;
+      const chap = document.getElementById('fcManageChapter')?.value || 'ALL';
+      const q = (document.getElementById('fcManageSearch')?.value || '').trim().toLowerCase();
+
+      const list = flashcards.map(normalizeCard).filter(c => {
+        if (chap !== 'ALL' && c.chapter !== chap) return false;
+        if (q) {
+          const hay = `${c.chapter} ${c.front} ${c.back}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:24px;">Nessuna flashcard trovata.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(c => {
+        const dueLabel = c.dueAt <= Date.now()
+          ? '<span style="color:var(--yellow); font-weight:600;">Adesso</span>'
+          : new Date(c.dueAt).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' });
+
+        return `
+          <tr data-fc-id="${c.id}">
+            <td><input type="text" class="fc-edit-chap" value="${escapeHtml(c.chapter)}" /></td>
+            <td><textarea class="fc-edit-front" style="min-height:54px;">${escapeHtml(c.front)}</textarea></td>
+            <td><textarea class="fc-edit-back" style="min-height:54px;">${escapeHtml(c.back)}</textarea></td>
+            <td>${dueLabel} (${c.interval}gg)</td>
+            <td>
+              <div class="row-actions">
+                <button class="primary small" onclick="saveFcRow('${c.id}')">Salva</button>
+                <button class="danger small" onclick="deleteFcRow('${c.id}')">✕</button>
+                <span class="save-feedback" id="fcfb-${c.id}"></span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function saveFcRow(id) {
+      const tr = document.querySelector(`#fcManageBody tr[data-fc-id="${id}"]`);
+      const idx = flashcards.findIndex(c => c.id === id);
+      if (!tr || idx === -1) return;
+
+      const chap = tr.querySelector('.fc-edit-chap').value.trim() || 'Capitolo 1';
+      const front = tr.querySelector('.fc-edit-front').value.trim();
+      const back = tr.querySelector('.fc-edit-back').value.trim();
+
+      if (!front || !back) return alert('Fronte e Retro non possono essere vuoti.');
+
+      flashcards[idx] = { ...flashcards[idx], chapter: chap, front, back, updatedAt: Date.now() };
+      saveData();
+
+      const fb = document.getElementById(`fcfb-${id}`);
+      if (fb) {
+        fb.textContent = '✓ Salvato';
+        setTimeout(() => { if (fb) fb.textContent = ''; }, 1400);
+      }
+    }
+
+    function deleteFcRow(id) {
+      if (!confirm('Eliminare questa flashcard?')) return;
+      flashcards = flashcards.filter(c => c.id !== id);
+      fcQueue = fcQueue.filter(cid => cid !== id);
+      if (fcCurrentId === id) fcCurrentId = fcQueue[0] || null;
+      saveData();
+      renderFcManageTable();
+      renderFcCard();
+    }
+
+    // --- IMPORT PARSER ESERCIZI (CON CONTROLLO DUPLICATI) ---
     function processImport() {
       const fileName = document.getElementById('importFileName').value.trim() || 'File Generale';
       const defaultType = document.getElementById('importType').value || 'exercise';
       const rawText = document.getElementById('importText').value.trim();
       if (!rawText) return alert('Incolla almeno un esercizio!');
 
+      const existingKeys = new Set(
+        exercises.map(e => `${(e.file || '').toLowerCase()}|||${(e.chapter || '').toLowerCase()}|||${(e.title || '').toLowerCase()}`)
+      );
+
       const lines = rawText.split('\n');
       let currentChapter = 'Generale';
       let addedCount = 0;
+      let skippedCount = 0;
 
       lines.forEach(line => {
         let clean = line.trim();
@@ -745,8 +1410,15 @@
           }
 
           if (clean) {
+            const key = `${fileName.toLowerCase()}|||${currentChapter.toLowerCase()}|||${clean.toLowerCase()}`;
+            if (existingKeys.has(key)) {
+              skippedCount++;
+              return;
+            }
+            existingKeys.add(key);
+
             exercises.push({
-              id: Date.now().toString(36) + Math.random().toString(36).substr(2, 5),
+              id: genId(),
               file: fileName,
               chapter: currentChapter,
               type: itemType,
@@ -762,15 +1434,19 @@
 
       saveData();
       document.getElementById('importText').value = '';
-      alert(`Importati ${addedCount} elementi in "${fileName}"!`);
+      const skipMsg = skippedCount ? ` (${skippedCount} duplicati ignorati)` : '';
+      alert(`Importati ${addedCount} elementi in "${fileName}"${skipMsg}!`);
       switchView('list', document.querySelector('.tab-btn'));
     }
 
-    // --- STATS & DROPDOWNS ---
+    // --- STATS & DROPDOWNS CONCATENATI ---
     function updateStats() {
       const total = exercises.length;
       const counts = { todo: 0, red: 0, yellow: 0, green: 0 };
-      exercises.forEach(e => counts[e.status]++);
+      exercises.forEach(e => {
+        const st = Object.prototype.hasOwnProperty.call(counts, e.status) ? e.status : 'todo';
+        counts[st]++;
+      });
 
       document.getElementById('statsGrid').innerHTML = `
         <div class="stat-card"><div class="stat-val">${total}</div><div class="stat-lbl">Totali</div></div>
@@ -789,9 +1465,32 @@
       `;
     }
 
+    function updateChapterSelectForFile(fileSelectId, chapterSelectId) {
+      const fileVal = document.getElementById(fileSelectId).value;
+      const chapEl = document.getElementById(chapterSelectId);
+      const prevChap = chapEl.value;
+
+      const relevant = fileVal === 'ALL'
+        ? exercises
+        : exercises.filter(e => e.file === fileVal);
+
+      const chapters = [...new Set(relevant.map(e => e.chapter))];
+      chapEl.innerHTML = `<option value="ALL">Tutti i Capitoli (${chapters.length})</option>` +
+        chapters.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (chapters.includes(prevChap)) chapEl.value = prevChap;
+    }
+
+    function onFilterFileChange() {
+      updateChapterSelectForFile('filterFile', 'filterChapter');
+      renderList();
+    }
+
+    function onShuffleFileChange() {
+      updateChapterSelectForFile('shuffleFile', 'shuffleChapter');
+    }
+
     function updateDropdowns() {
       const files = [...new Set(exercises.map(e => e.file))];
-      const chapters = [...new Set(exercises.map(e => e.chapter))];
 
       ['filterFile', 'shuffleFile'].forEach(id => {
         const el = document.getElementById(id);
@@ -801,16 +1500,20 @@
         if (files.includes(prev)) el.value = prev;
       });
 
-      ['filterChapter', 'shuffleChapter'].forEach(id => {
-        const el = document.getElementById(id);
-        const prev = el.value;
-        el.innerHTML = `<option value="ALL">Tutti i Capitoli (${chapters.length})</option>` +
-          chapters.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-        if (chapters.includes(prev)) el.value = prev;
-      });
+      updateChapterSelectForFile('filterFile', 'filterChapter');
+      updateChapterSelectForFile('shuffleFile', 'shuffleChapter');
     }
 
-    // --- RENDER LIST ---
+    // --- RENDER LIST CON CAPITOLI PERSISTENTI ---
+    function toggleChapterGroup(key, headerEl) {
+      const listEl = headerEl.nextElementSibling;
+      const isHidden = listEl.style.display === 'none';
+      listEl.style.display = isHidden ? 'block' : 'none';
+      if (isHidden) collapsedGroups.delete(key);
+      else collapsedGroups.add(key);
+      saveCollapsedGroups();
+    }
+
     function renderList() {
       const fFile = document.getElementById('filterFile').value;
       const fChap = document.getElementById('filterChapter').value;
@@ -837,43 +1540,46 @@
       const groups = {};
       filtered.forEach(e => {
         const key = `${e.file}|||${e.chapter}`;
-        if (!groups[key]) groups[key] = { file: e.file, chapter: e.chapter, items: [] };
+        if (!groups[key]) groups[key] = { key, file: e.file, chapter: e.chapter, items: [] };
         groups[key].items.push(e);
       });
 
-      container.innerHTML = Object.values(groups).map(g => `
-        <div class="chapter-group">
-          <div class="chapter-header" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'">
-            <div>
-              <span class="badge-file">${escapeHtml(g.file)}</span>
-              <span class="chapter-title">${escapeHtml(g.chapter)}</span>
+      container.innerHTML = Object.values(groups).map(g => {
+        const isCollapsed = collapsedGroups.has(g.key);
+        return `
+          <div class="chapter-group">
+            <div class="chapter-header" onclick="toggleChapterGroup('${escapeJsStr(g.key)}', this)">
+              <div>
+                <span class="badge-file">${escapeHtml(g.file)}</span>
+                <span class="chapter-title">${escapeHtml(g.chapter)}</span>
+              </div>
+              <span style="font-size:0.82rem; color:var(--muted)">${g.items.length} elem.</span>
             </div>
-            <span style="font-size:0.82rem; color:var(--muted)">${g.items.length} elem.</span>
-          </div>
-          <div class="ex-list">
-            ${g.items.map(e => {
-              const type = getItemType(e);
-              return `
-                <div class="ex-item">
-                  <div class="ex-info">
-                    <div class="ex-name">${escapeHtml(e.title)} ${getTypeBadge(type)}</div>
-                    ${e.note ? `<div class="ex-note">📝 ${escapeHtml(e.note)}</div>` : ''}
+            <div class="ex-list" style="display:${isCollapsed ? 'none' : 'block'}">
+              ${g.items.map(e => {
+                const type = getItemType(e);
+                return `
+                  <div class="ex-item">
+                    <div class="ex-info">
+                      <div class="ex-name">${escapeHtml(e.title)} ${getTypeBadge(type)}</div>
+                      ${e.note ? `<div class="ex-note">📝 ${escapeHtml(e.note)}</div>` : ''}
+                    </div>
+                    <div class="status-pills">
+                      <div class="pill todo ${e.status==='todo'?'selected':''}" title="Da fare" onclick="setStatus('${e.id}', 'todo')"></div>
+                      <div class="pill red ${e.status==='red'?'selected':''}" title="Rosso" onclick="setStatus('${e.id}', 'red')"></div>
+                      <div class="pill yellow ${e.status==='yellow'?'selected':''}" title="Giallo" onclick="setStatus('${e.id}', 'yellow')"></div>
+                      <div class="pill green ${e.status==='green'?'selected':''}" title="Verde" onclick="setStatus('${e.id}', 'green')"></div>
+                      <button class="icon-btn" title="Cambia tipo (Esercizio / Teoria)" onclick="toggleItemType('${e.id}')">🔄</button>
+                      <button class="icon-btn" title="Nota" onclick="editNote('${e.id}')">📝</button>
+                      <button class="icon-btn" title="Elimina" onclick="deleteEx('${e.id}')">✕</button>
+                    </div>
                   </div>
-                  <div class="status-pills">
-                    <div class="pill todo ${e.status==='todo'?'selected':''}" title="Da fare" onclick="setStatus('${e.id}', 'todo')"></div>
-                    <div class="pill red ${e.status==='red'?'selected':''}" title="Rosso" onclick="setStatus('${e.id}', 'red')"></div>
-                    <div class="pill yellow ${e.status==='yellow'?'selected':''}" title="Giallo" onclick="setStatus('${e.id}', 'yellow')"></div>
-                    <div class="pill green ${e.status==='green'?'selected':''}" title="Verde" onclick="setStatus('${e.id}', 'green')"></div>
-                    <button class="icon-btn" title="Cambia tipo (Esercizio / Teoria)" onclick="toggleItemType('${e.id}')">🔄</button>
-                    <button class="icon-btn" title="Nota" onclick="editNote('${e.id}')">📝</button>
-                    <button class="icon-btn" title="Elimina" onclick="deleteEx('${e.id}')">✕</button>
-                  </div>
-                </div>
-              `;
-            }).join('')}
+                `;
+              }).join('')}
+            </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     // --- FULL LIST & INLINE / BULK EDIT ---
@@ -1103,6 +1809,7 @@
       const newNote = prompt('Nota per questo elemento:', ex.note || '');
       if (newNote !== null) {
         ex.note = newNote.trim();
+        ex.updatedAt = Date.now();
         saveData();
         renderList();
       }
@@ -1116,7 +1823,7 @@
       renderList();
     }
 
-    // --- SHUFFLE ---
+    // --- SHUFFLE ESERCIZI ---
     function pickRandom() {
       const fFile = document.getElementById('shuffleFile').value;
       const fChap = document.getElementById('shuffleChapter').value;
@@ -1135,6 +1842,7 @@
 
       const box = document.getElementById('shuffleBox');
       if (!pool.length) {
+        currentShuffleId = null;
         box.innerHTML = `<p style="color: var(--muted);">Nessun elemento disponibile per questo filtro!</p>`;
         return;
       }
@@ -1146,10 +1854,10 @@
       let chosen;
       if (mode === 'WEIGHTED') {
         const weights = { red: 6, yellow: 3, todo: 2, green: 0.5 };
-        const totalWeight = pool.reduce((sum, e) => sum + weights[e.status], 0);
+        const totalWeight = pool.reduce((sum, e) => sum + (weights[e.status] ?? 2), 0);
         let r = Math.random() * totalWeight;
         for (const e of pool) {
-          r -= weights[e.status];
+          r -= (weights[e.status] ?? 2);
           if (r <= 0) { chosen = e; break; }
         }
         if (!chosen) chosen = pool[pool.length - 1];
@@ -1173,22 +1881,23 @@
       document.getElementById('shuffleBox').innerHTML = `
         <div class="shuffle-meta">${escapeHtml(ex.file)} • ${escapeHtml(ex.chapter)}</div>
         <div style="font-size:0.85rem; margin-bottom:12px; color:var(--muted);">
-          Stato attuale: <strong>${statusLabels[ex.status]}</strong> ${getTypeBadge(type)}
+          Stato attuale: <strong>${statusLabels[ex.status] || statusLabels.todo}</strong> ${getTypeBadge(type)}
         </div>
         <div class="shuffle-title">${escapeHtml(ex.title)}</div>
         <input type="text" class="shuffle-note-input" id="shuffleNoteInput" value="${escapeHtml(ex.note || '')}" placeholder="Nota rapida..." onchange="updateShuffleNote('${ex.id}', this.value)" />
         <div class="shuffle-actions">
-          <button class="btn-status" style="background:var(--red)" onclick="rateAndNext('${ex.id}', 'red')">🔴 Rosso + Prossimo</button>
-          <button class="btn-status" style="background:var(--yellow)" onclick="rateAndNext('${ex.id}', 'yellow')">🟡 Giallo + Prossimo</button>
-          <button class="btn-status" style="background:var(--green)" onclick="rateAndNext('${ex.id}', 'green')">🟢 Verde + Prossimo</button>
+          <button class="btn-status" style="background:var(--red)" onclick="rateAndNext('${ex.id}', 'red')">🔴 [1] Rosso + Prossimo</button>
+          <button class="btn-status" style="background:var(--yellow)" onclick="rateAndNext('${ex.id}', 'yellow')">🟡 [2] Giallo + Prossimo</button>
+          <button class="btn-status" style="background:var(--green)" onclick="rateAndNext('${ex.id}', 'green')">🟢 [3] Verde + Prossimo</button>
         </div>
-        <button onclick="pickRandom()" style="font-size:0.85rem;">Salta senza cambiare colore ⏭️</button>
+        <button onclick="pickRandom()" style="font-size:0.85rem;">Salta senza cambiare colore [N] ⏭️</button>
+        <div class="kbd-hint">Scorciatoie: <strong>1</strong> Rosso • <strong>2</strong> Giallo • <strong>3</strong> Verde • <strong>N</strong> Salta</div>
       `;
     }
 
     function updateShuffleNote(id, val) {
       const ex = exercises.find(e => e.id === id);
-      if (ex) { ex.note = val.trim(); saveData(); }
+      if (ex) { ex.note = val.trim(); ex.updatedAt = Date.now(); saveData(); }
     }
 
     function rateAndNext(id, status) {
@@ -1198,9 +1907,44 @@
       pickRandom();
     }
 
+    // --- SCORCIATOIE DA TASTIERA ---
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      // Flashcards shortcuts
+      if (document.getElementById('view-flashcards').classList.contains('active') &&
+          document.getElementById('fc-sub-study').style.display !== 'none' &&
+          fcCurrentId) {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (!fcRevealed) revealFcBack();
+          else rateFlashcard(fcCurrentId, 'good');
+        } else if (fcRevealed) {
+          if (e.key === '1') rateFlashcard(fcCurrentId, 'again');
+          else if (e.key === '2') rateFlashcard(fcCurrentId, 'hard');
+          else if (e.key === '3') rateFlashcard(fcCurrentId, 'good');
+          else if (e.key === '4') rateFlashcard(fcCurrentId, 'easy');
+        }
+      }
+
+      // Shuffle shortcuts
+      if (document.getElementById('view-shuffle').classList.contains('active') && currentShuffleId) {
+        if (e.key === '1') rateAndNext(currentShuffleId, 'red');
+        else if (e.key === '2') rateAndNext(currentShuffleId, 'yellow');
+        else if (e.key === '3') rateAndNext(currentShuffleId, 'green');
+        else if (e.key.toLowerCase() === 'n') pickRandom();
+      }
+    });
+
     // --- BACKUP ---
     function exportJSON() {
-      const blob = new Blob([JSON.stringify(exercises, null, 2)], { type: 'application/json' });
+      const payload = {
+        version: 2,
+        exercises,
+        flashcards
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1217,14 +1961,21 @@
           const imported = JSON.parse(e.target.result);
           if (Array.isArray(imported)) {
             exercises = imported;
-            selectedIds.clear();
-            saveData();
-            renderList();
-            if (document.getElementById('view-full').classList.contains('active')) {
-              renderFullTable();
-            }
-            alert('Backup ripristinato!');
+          } else if (imported && typeof imported === 'object') {
+            if (Array.isArray(imported.exercises)) exercises = imported.exercises;
+            if (Array.isArray(imported.flashcards)) flashcards = imported.flashcards.map(normalizeCard);
+          } else {
+            throw new Error('Formato non valido');
           }
+          selectedIds.clear();
+          saveData();
+          renderList();
+          if (document.getElementById('view-full').classList.contains('active')) renderFullTable();
+          if (document.getElementById('view-flashcards').classList.contains('active')) {
+            startFcQueue();
+            renderFcManageTable();
+          }
+          alert('Backup ripristinato!');
         } catch {
           alert('File JSON non valido.');
         }
@@ -1233,13 +1984,18 @@
     }
 
     function clearAllData() {
-      if (confirm('Cancellare TUTTI gli elementi salvati?')) {
+      if (confirm('Cancellare TUTTI gli elementi e le flashcard salvati?')) {
         exercises = [];
+        flashcards = [];
+        fcQueue = [];
+        fcCurrentId = null;
         selectedIds.clear();
         saveData();
         renderList();
-        if (document.getElementById('view-full').classList.contains('active')) {
-          renderFullTable();
+        if (document.getElementById('view-full').classList.contains('active')) renderFullTable();
+        if (document.getElementById('view-flashcards').classList.contains('active')) {
+          startFcQueue();
+          renderFcManageTable();
         }
       }
     }
@@ -1250,9 +2006,16 @@
       }[m]));
     }
 
+    function escapeJsStr(str) {
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
     // Init
+    flashcards = flashcards.map(normalizeCard);
     updateStats();
     updateDropdowns();
+    updateFcDropdowns();
+    renderFcSummary();
     renderList();
     if (syncCfg.token) {
       initCloudSync(false);
