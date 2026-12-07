@@ -291,7 +291,7 @@
       border: 1.5px dashed var(--border);
       margin-bottom: 20px;
     }
-    select, input[type="text"], input[type="password"], textarea {
+    select, input[type="text"], input[type="password"], input[type="date"], textarea {
       background: var(--bg);
       color: var(--text);
       border: 1.5px solid var(--border);
@@ -706,9 +706,297 @@
     .shuffle-title { overflow-x: auto; }
     .ex-sol-box, .shuffle-sol-box { white-space: normal; }
     .ex-sol-box > div:last-child, .shuffle-sol-box > div:last-child { white-space: pre-line; }
+
+    #landing{display:none;position:fixed;inset:0;z-index:100;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:20px;background-color:var(--desk);background-image:radial-gradient(var(--desk-dot) 2.5px,transparent 3px);background-size:26px 26px;text-align:center}
+    html.show-landing #landing{display:flex}
+    #landing h2{font-family:"Caveat",cursive;font-size:clamp(2.2rem,8vw,3.2rem);color:var(--accent)}
+    .flowers{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+    .flower{background:none;border:none;box-shadow:none;padding:6px;border-radius:24px;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:"Caveat",cursive;font-size:1.7rem;font-weight:700;color:var(--text);transition:transform .2s}
+    .flower svg{width:130px;height:130px;filter:drop-shadow(0 6px 8px rgba(120,60,85,.25))}
+    .flower:hover{transform:rotate(-6deg) scale(1.08)}
+    .flower small{font-family:"Nunito",sans-serif;font-size:.8rem;font-weight:600;color:var(--muted)}
+    @media (prefers-color-scheme: light){
+     html.nb-chimica{--desk:#d9efe8;--desk-dot:#ecf8f4;--margin:#8fcfc0;--accent:#1f8a7a;--border:#c9e3dc;--surface-2:#eef8f5;--bg:#f6fcfa;--text:#1f3a35;--muted:#5d7d76}
+     html.nb-calendario{--desk:#e7defc;--desk-dot:#f5f1ff;--margin:#b39df0;--accent:#684bc2;--border:#d7ccf5;--surface-2:#f3efff;--bg:#faf8ff;--text:#2d2247;--muted:#6e5f91}
+    }
+
+    /* --- Vista Calendario --- */
+    #calPage{display:none;}
+    html.nb-calendario #calPage{display:block;}
+    html.nb-calendario body > header,
+    html.nb-calendario body > .view{display:none !important;}
+    .cal-topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:var(--surface);border:1.5px dashed var(--border);border-radius:14px;padding:12px 16px;margin-bottom:18px;box-shadow:var(--shadow);}
+    .cal-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+    .cal-period-label{font-family:"Caveat",cursive;font-size:1.75rem;font-weight:700;color:var(--accent);min-width:190px;text-align:center;}
+    .cal-add-card{margin-bottom:20px;}
+    .cal-grid-week{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px;margin-bottom:22px;}
+    .cal-grid-month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:22px;}
+    @media (max-width:960px){.cal-grid-month{grid-template-columns:repeat(2,minmax(0,1fr));}}
+    @media (max-width:560px){.cal-grid-month{grid-template-columns:minmax(0,1fr);}}
+    .cal-day{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;min-height:175px;}
+    .cal-day.is-today{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 22%,transparent),var(--shadow);}
+    .cal-day.is-past{background:color-mix(in srgb,var(--surface-2) 55%,var(--surface));}
+    .cal-day.is-other-month{opacity:0.62;}
+    .cal-day-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding-bottom:6px;border-bottom:1.5px dashed var(--border);}
+    .cal-day-name{font-family:"Caveat",cursive;font-size:1.4rem;font-weight:700;line-height:1.1;}
+    .cal-day-date{font-size:0.78rem;font-weight:700;color:var(--muted);}
+    .cal-today-tag{font-size:0.7rem;font-weight:800;padding:1px 7px;border-radius:99px;background:var(--accent);color:var(--paper);}
+    .cal-topic-list{list-style:none;display:grid;gap:6px;flex:1;align-content:start;}
+    .cal-topic{display:flex;align-items:flex-start;gap:7px;padding:6px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--border);font-size:0.86rem;line-height:1.3;}
+    .cal-topic.subj-principi{border-left:4px solid #e5839e;}
+    .cal-topic.subj-chimica{border-left:4px solid #38a393;}
+    .cal-topic.done .cal-topic-text{text-decoration:line-through;opacity:0.6;}
+    .cal-topic label{display:flex;align-items:flex-start;gap:7px;flex:1;margin:0;cursor:pointer;font-weight:600;color:var(--text);overflow-wrap:anywhere;}
+    .cal-topic input[type="checkbox"]{margin-top:2px;flex:none;}
+    .cal-subj-pill{display:inline-block;font-size:0.68rem;font-weight:800;padding:1px 6px;border-radius:99px;margin-right:4px;vertical-align:middle;}
+    .cal-subj-pill.principi{background:#ffd9e3;color:#5a2437;}
+    .cal-subj-pill.chimica{background:#d3f1e0;color:#184a3e;}
+    .cal-carry-pill{display:inline-block;font-size:0.68rem;font-weight:700;padding:1px 6px;border-radius:99px;background:var(--n-peach);color:var(--text);margin-left:4px;}
+    .cal-topic-acts{display:flex;gap:2px;flex:none;}
+    .cal-mini-btn{background:transparent;border:none;padding:1px 5px;font-size:0.78rem;color:var(--muted);border-radius:6px;}
+    .cal-mini-btn:hover{background:var(--surface-2);color:var(--accent);}
+    .cal-quick-add{display:flex;gap:5px;margin-top:auto;padding-top:4px;}
+    .cal-quick-add input{flex:1;min-width:0;padding:5px 8px;font-size:0.8rem;border-radius:8px;}
+    .cal-quick-add select{min-width:0;padding:5px 6px;font-size:0.78rem;border-radius:8px;}
+    .cal-quick-add button{padding:5px 9px;font-size:0.78rem;}
+
+    /* Sezione calendario nelle dashboard Principi e Chimica */
+    .dash-cal-card{margin-bottom:22px;}
+    .dash-cal-list{list-style:none;display:grid;gap:8px;margin-top:10px;}
+    .dash-cal-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);}
+    .dash-cal-item label{display:flex;align-items:center;gap:8px;flex:1;margin:0;cursor:pointer;font-weight:600;color:var(--text);overflow-wrap:anywhere;}
+    .dash-cal-item.done span{text-decoration:line-through;opacity:0.6;}
+    .dash-cal-banner{margin-top:10px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--n-peach) 65%,var(--bg));border:1px dashed var(--yellow);font-size:0.84rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;}
   </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="petals">
+<ellipse cx="50" cy="26" rx="11" ry="20"/><ellipse cx="50" cy="26" rx="11" ry="20" transform="rotate(45 50 50)"/>
+<ellipse cx="50" cy="26" rx="11" ry="20" transform="rotate(90 50 50)"/><ellipse cx="50" cy="26" rx="11" ry="20" transform="rotate(135 50 50)"/>
+<ellipse cx="50" cy="26" rx="11" ry="20" transform="rotate(180 50 50)"/><ellipse cx="50" cy="26" rx="11" ry="20" transform="rotate(225 50 50)"/>
+<ellipse cx="50" cy="26" rx="11" ry="20" transform="rotate(270 50 50)"/><ellipse cx="50" cy="26" rx="11" ry="20" transform="rotate(315 50 50)"/>
+<circle cx="50" cy="50" r="13" fill="#f6c453"/></g></defs></svg>
+
+<div id="landing">
+  <h2>Quale quaderno apro? ✿</h2>
+  <div class="flowers">
+    <button class="flower" onclick="pickNb('principi')"><svg viewBox="0 0 100 100"><use href="#petals" fill="#f2a7b9"/></svg>Principi<small>esercizi &amp; flashcard</small></button>
+    <button class="flower" onclick="pickNb('chimica')"><svg viewBox="0 0 100 100"><use href="#petals" fill="#7fcfbf"/></svg>Chimica applicata<small>programma d'esame</small></button>
+    <button class="flower" onclick="pickNb('calendario')"><svg viewBox="0 0 100 100"><use href="#petals" fill="#b79ef5"/></svg>Calendario<small>argomenti &amp; recupero</small></button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var h=location.hash, NB=h==='#chimica'?'chimica':h==='#principi'?'principi':h==='#calendario'?'calendario':null;
+  window.NB=NB;
+  window.pickNb=function(n){location.hash='#'+n;location.reload();};
+  var root=document.documentElement;
+  if(!NB) root.classList.add('show-landing');
+  if(NB==='calendario') root.classList.add('nb-calendario');
+  if(NB==='chimica'){
+    root.classList.add('nb-chimica');
+    var P='chim_',g=Storage.prototype.getItem,s=Storage.prototype.setItem,r=Storage.prototype.removeItem;
+    Storage.prototype.getItem=function(k){return g.call(this,P+k)};
+    Storage.prototype.setItem=function(k,v){return s.call(this,P+k,v)};
+    Storage.prototype.removeItem=function(k){return r.call(this,P+k)};
+    if(localStorage.getItem('exam_tracker_v1')===null){
+      var SYL=`
+# 1. Acque
+## 1.1 Parametri delle acque
+- Durezza totale, calcica e magnesiaca
+- Alcalinità, bicarbonati e carbonati
+- Salinità, CO2 libera e silice
+- Solidi sospesi e torbidità
+## 1.2 Addolcimento
+- Calce-Soda
+- Fosfato di sodio
+- Resine cationiche forti (forma Na)
+## 1.3 Decarbonatazione
+- Metodo alla calce
+- Resine cationiche deboli o forti (H+ / Cl-)
+## 1.4 Deionizzazione
+- Resine cationiche e anioniche
+- Degasatore termico (CO2)
+- Rimozione della silice e anioni residui
+- Schemi d'impianto e rigenerazione
+## 1.5 Flocculazione e coagulazione
+- Abbattimento del potenziale repulsivo
+- Solfato di alluminio e anfoterismo di Al(OH)3
+- Polielettroliti
+## 1.6 Acque per caldaie
+- Requisiti di purezza e pressione
+- Trattamento ai fosfati
+# 2. Combustibili e combustione
+## 2.1 Classificazione e proprietà
+- Stato fisico: solidi, liquidi, gassosi
+- Composizione elementare e impurezze
+## 2.2 Potere calorifico
+- Pcs e Pci
+- Calcolo dall'analisi elementare
+- Bomba di Mahler
+- Calorimetro di Junkers
+- Taratura (acido benzoico)
+## 2.3 Cinetica della combustione
+- Meccanismi radicalici
+- Curva di autoaccensione
+## 2.4 Temperatura teorica di fiamma
+- Temperatura adiabatica e calcolo
+- Cause di scostamento dal valore reale
+## 2.5 Limiti di infiammabilità
+- Limite inferiore e superiore
+- Dipendenza da T e P
+- Effetto del comburente (aria vs O2)
+## 2.6 Flash Point
+- Definizione e pericolosità nel trasporto
+- Apparecchi di prova (ASTM D56, D93, D7094)
+- Categorie di rischio A, B, C
+## 2.7 Eccesso di comburente
+- Aria teorica e aria pratica
+- Residuo incombusto e ceneri
+# 3. Petrolio e raffinazione
+## 3.1 Caratterizzazione del grezzo
+- Composizione, densità e grado API
+- Classificazione degli idrocarburi
+- Fattore K di Watson / UOP
+- Metodo del Bureau of Mines
+## 3.2 Distillazione primaria
+- Colonna atmosferica a 360°C
+- Frazioni e tagli commerciali
+- Residuo di topping
+## 3.3 Distillazione sotto vuoto
+- Condizioni operative (40 mmHg)
+- Frazioni (LVGO/HVGO, residuo)
+- Basi per lubrificanti, cere, asfalteni, pitch
+## 3.4 Numero di ottano
+- Scala del NO (RON e MON)
+- Reforming catalitico
+- Isomerizzazione
+- Alchilazione
+- Cracking catalitico (FCC)
+## 3.5 Conversione dei residui
+- Visbreaking
+- Idrocracking
+- Coking
+## 3.6 Specifiche dei carburanti
+- Benzine
+- Cherosene e Jet Fuel
+- Gasolio, cetano e biodiesel
+- Oli combustibili (viscosità, equazione di Newton)
+# 4. Solidi, difetti e diffusione
+## 4.1 Legami nei solidi
+- Legami primari: ionico, covalente, metallico
+- Legami secondari: Van der Waals e idrogeno
+- Energia di legame e curve r0
+## 4.2 Cristallini e amorfi
+- Reticoli e sistemi cristallografici
+- Ordine a lungo e a breve raggio
+- Isotropia e anisotropia
+## 4.3 Difetti nei cristalli
+- Dinamici (fononi)
+- Puntiformi (lacune, interstiziali, Frenkel, Schottky)
+- Dislocazioni e vettore di Burgers
+- Superficiali (bordi di grano, impilamento)
+- Volumetrici (porosità, cricche, precipitati)
+## 4.4 Diffusione
+- Meccanismi per lacune e interstiziale
+- Leggi di Fick
+- Fattori che influenzano la diffusione
+# 5. Diagrammi di stato
+## 5.1 Principi
+- Fasi, componenti e regola di Gibbs
+- Hume-Rothery e solubilità
+- Regola della leva
+## 5.2 Trasformazioni invarianti
+- Eutettica ed eutettoidica
+- Peritettica e peritettoidica
+## 5.3 Diagramma Fe-Fe3C
+- Forme allotropiche del ferro
+- Fasi (ferrite, austenite, cementite, perlite)
+- Classificazione degli acciai
+- Impurezze ed elementi in lega
+- Ghise
+## 5.4 Fuori equilibrio negli acciai
+- Curve TTT e CCT
+- Microstrutture metastabili
+- Trattamenti termici
+## 5.5 Leghe di alluminio
+- Diagrammi Al-Cu e Al-Ag
+- Tempra di soluzione e invecchiamento
+- Stadi di precipitazione e zone GP
+- Precipitati coerenti, semicoerenti, incoerenti
+- Curve di invecchiamento
+# 6. Proprietà meccaniche
+## 6.1 Prova di trazione
+- Curva sforzo-deformazione
+- Modulo di Young e legge di Hooke
+- Snervamento, strizione, rottura
+- Duttilità e tenacità
+## 6.2 Durezza
+- Brinell, Vickers, Rockwell
+- Microdurezza
+## 6.3 Resilienza
+- Pendolo di Charpy
+- Prova Izod
+- Transizione duttile-fragile
+## 6.4 Frattura
+- Frattura fragile e duttile
+- Tenacità KIc e effetto dei difetti
+## 6.5 Caratterizzazione
+- Microscopia ottica
+- SEM e TEM
+- XRD
+- Porosimetria a mercurio
+# 7. Polimeri e ceramici
+## 7.1 Polimeri
+- Struttura e massa molecolare
+- Termoplastici, cristallinità e Tg
+- Plastomeri, fibre ed elastomeri
+- Termoindurenti
+## 7.2 Ceramici
+- Classificazione
+- Legami, densità e stabilità
+- Proprietà meccaniche
+- Proprietà termiche ed elettriche
+- Effetto della porosità
+`;
+      var out=[],file='',ch='',i=0;
+      SYL.split('\n').forEach(function(l){
+        l=l.trim(); if(!l) return;
+        if(l.indexOf('##')===0) ch=l.slice(2).trim();
+        else if(l[0]==='#') file=l.slice(1).trim();
+        else if(l[0]==='-') out.push({id:'syl'+(i++),file:file,chapter:ch,type:'theory',title:l.slice(1).trim(),solution:'',note:'',status:'todo',updatedAt:1});
+      });
+      localStorage.setItem('exam_tracker_v1',JSON.stringify(out));
+    }
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    var nav=document.querySelector('.nav-tabs');
+    if(nav && NB!=='calendario'){
+      var bCal=document.createElement('button');
+      bCal.className='tab-btn'; bCal.textContent='🗓️ Calendario';
+      bCal.onclick=function(){location.hash='#calendario';location.reload();};
+      nav.appendChild(bCal);
+
+      var b=document.createElement('button');
+      b.className='tab-btn'; b.textContent='🌸 Fiori';
+      b.onclick=function(){location.hash='';location.reload();};
+      nav.appendChild(b);
+    }
+    var h1=document.querySelector('h1');
+    if(NB==='chimica'){
+      document.title='Chimica applicata';
+      h1.innerHTML='Chimica applicata ⚗<small>programma d\'esame · semaforo &amp; flashcard</small>';
+    } else if(NB==='principi'){
+      document.title='Principi';
+      h1.innerHTML='Principi ✿<small>esercizi, semaforo &amp; flashcard</small>';
+    } else if(NB==='calendario'){
+      document.title='Calendario di studio';
+      h1.innerHTML='Calendario di studio 🗓️<small>principi &amp; chimica applicata · argomenti e recupero</small>';
+    }
+  });
+})();
+</script>
 
   <header>
     <div class="brand">
@@ -724,6 +1012,60 @@
       <button class="tab-btn" id="tab-set" onclick="switchView('sync', this)">⚙️ Impostazioni</button>
     </div>
   </header>
+
+  <!-- VISTA CALENDARIO (#calendario) -->
+  <div id="calPage">
+    <div class="view-intro">
+      <h2>Calendario degli argomenti</h2>
+      <p>Segna giorno per giorno cosa studi di <strong>Principi</strong> e <strong>Chimica applicata</strong>. Gli argomenti non completati nei giorni passati scalano automaticamente al giorno successivo e appaiono nella dashboard del relativo quaderno.</p>
+    </div>
+
+    <div class="cal-topbar">
+      <div class="cal-nav">
+        <button class="small" onclick="shiftCalPeriod(-1)">◀ Indietro</button>
+        <button class="small" onclick="jumpCalToday()">Oggi</button>
+        <button class="small" onclick="shiftCalPeriod(1)">Avanti ▶</button>
+        <span class="cal-period-label" id="calPeriodLabel"></span>
+      </div>
+      <div class="cal-nav">
+        <button class="small active" id="calModeWeek" onclick="setCalMode('week')">Settimana</button>
+        <button class="small" id="calModeMonth" onclick="setCalMode('month')">Mese</button>
+        <select id="calFilterSubject" onchange="renderCalendarPage()">
+          <option value="ALL">Entrambe le materie</option>
+          <option value="principi">✿ Solo Principi</option>
+          <option value="chimica">⚗ Solo Chimica applicata</option>
+        </select>
+        <button class="small" onclick="rollOverOverdueTopics()">↪ Porta a oggi i non finiti</button>
+        <button class="small" onclick="location.hash='';location.reload();">🌸 Fiori</button>
+      </div>
+    </div>
+
+    <div class="card cal-add-card">
+      <h3 style="margin-bottom: 12px;">Nuovo argomento in calendario</h3>
+      <form class="form-row" onsubmit="addCalendarTopicFromForm(event)" style="align-items:end;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="calNewDate">Giorno</label>
+          <input type="date" id="calNewDate" style="width:100%;" required />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="calNewSubject">Materia</label>
+          <select id="calNewSubject" style="width:100%;">
+            <option value="principi">✿ Principi</option>
+            <option value="chimica">⚗ Chimica applicata</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0; flex:2;">
+          <label for="calNewTitle">Argomento / attività</label>
+          <input type="text" id="calNewTitle" placeholder="Es. Bilanci di materia in regime stazionario / Addolcimento calce-soda..." style="width:100%;" required />
+        </div>
+        <div style="margin-bottom:0;">
+          <button type="submit" class="primary">Aggiungi</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="calGridContainer"></div>
+  </div>
 
 
   <!-- VIEW 0: DASHBOARD -->
@@ -744,6 +1086,7 @@
         <div class="todo-foot" id="todoFoot"></div>
       </div>
     </div>
+    <div id="dashCalendarSection"></div>
     <div class="dash-bottom">
       <div class="card dash-today" id="dashToday"></div>
     <div class="card">
@@ -1184,8 +1527,17 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
     const FC_STORAGE_KEY = 'exam_tracker_flashcards_v1';
     const COLLAPSED_KEY = 'exam_tracker_collapsed_groups';
     const SYNC_KEY = 'exam_tracker_sync_cfg';
-    const GIST_FILENAME = 'exam_tracker_db.json';
-    const FC_GIST_FILENAME = 'exam_tracker_flashcards.json';
+    const GIST_FILENAME = window.NB === 'chimica' ? 'exam_tracker_chimica_db.json' : 'exam_tracker_db.json';
+    const FC_GIST_FILENAME = window.NB === 'chimica' ? 'exam_tracker_chimica_flashcards.json' : 'exam_tracker_flashcards.json';
+    const CAL_GIST_FILENAME = 'exam_tracker_calendar.json';
+
+    // Accesso allo storage globale (condiviso tra Principi, Chimica e Calendario)
+    function rawStorageGet(key) {
+      return Storage.prototype.getItem.call(localStorage, key);
+    }
+    function rawStorageSet(key, val) {
+      return Storage.prototype.setItem.call(localStorage, key, val);
+    }
 
     let exercises = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     let flashcards = JSON.parse(localStorage.getItem(FC_STORAGE_KEY) || '[]');
@@ -1195,6 +1547,341 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
     let pushTimeout = null;
     let selectedIds = new Set();
     let openNotes = new Set();
+
+    // --- CALENDARIO CONDIVISO (PRINCIPI & CHIMICA APPLICATA) ---
+    const CAL_STORAGE_KEY = 'exam_tracker_calendar_v1';
+    let calTopics = [];
+    try {
+      calTopics = JSON.parse(rawStorageGet(CAL_STORAGE_KEY) || '[]');
+      if (!Array.isArray(calTopics)) calTopics = [];
+    } catch {
+      calTopics = [];
+    }
+
+    function toDateKey(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function fromDateKey(key) {
+      const [y, m, d] = String(key || '').split('-').map(Number);
+      if (!y || !m || !d) return new Date();
+      return new Date(y, m - 1, d);
+    }
+
+    function addDaysKey(key, deltaDays) {
+      const dt = fromDateKey(key);
+      dt.setDate(dt.getDate() + deltaDays);
+      return toDateKey(dt);
+    }
+
+    function normalizeCalTopic(t) {
+      const todayKey = toDateKey();
+      const subj = t && t.subject === 'chimica' ? 'chimica' : 'principi';
+      const orig = (t && t.originalDate) || (t && t.date) || todayKey;
+      const dt = (t && t.date) || todayKey;
+      return {
+        id: (t && t.id) || genId('cal_'),
+        subject: subj,
+        title: String((t && t.title) || '').trim(),
+        date: dt,
+        originalDate: orig,
+        done: Boolean(t && t.done),
+        updatedAt: typeof (t && t.updatedAt) === 'number' ? t.updatedAt : Date.now()
+      };
+    }
+
+    calTopics = calTopics.map(normalizeCalTopic).filter(t => t.title);
+
+    function saveCalTopics(skipPush = false) {
+      rawStorageSet(CAL_STORAGE_KEY, JSON.stringify(calTopics));
+      if (document.getElementById('calPage')) renderCalendarPage();
+      if (document.getElementById('dashCalendarSection')) renderDashboardCalendar();
+      if (!skipPush && syncCfg.token) {
+        schedulePush();
+      }
+    }
+
+    // Restituisce i topic effettivi per una data: quelli pianificati quel giorno + quelli non completati dei giorni passati che scalano al giorno dopo
+    function getEffectiveTopicsForDate(dateKey, subjectFilter = 'ALL') {
+      const todayKey = toDateKey();
+      const items = [];
+      for (const raw of calTopics) {
+        const t = normalizeCalTopic(raw);
+        if (subjectFilter !== 'ALL' && t.subject !== subjectFilter) continue;
+
+        if (t.date === dateKey) {
+          items.push({ topic: t, carried: t.originalDate && t.originalDate < t.date });
+        } else if (!t.done && t.date < dateKey && dateKey <= todayKey) {
+          // Gli argomenti non finiti nei giorni precedenti vanno al giorno successivo fino a completamento
+          items.push({ topic: t, carried: true });
+        }
+      }
+      return items;
+    }
+
+    function addCalendarTopic(dateKey, subject, title) {
+      const cleanTitle = String(title || '').trim();
+      if (!cleanTitle) return false;
+      const dKey = dateKey || toDateKey();
+      const subj = subject === 'chimica' ? 'chimica' : 'principi';
+      calTopics.push(normalizeCalTopic({
+        id: genId('cal_'),
+        subject: subj,
+        title: cleanTitle,
+        date: dKey,
+        originalDate: dKey,
+        done: false,
+        updatedAt: Date.now()
+      }));
+      saveCalTopics();
+      return true;
+    }
+
+    function toggleCalTopicDone(id) {
+      const idx = calTopics.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      const cur = normalizeCalTopic(calTopics[idx]);
+      cur.done = !cur.done;
+      // Se era stato rinviato a oggi e viene completato, fissa la data a oggi così resta nello storico completato
+      if (cur.done && cur.date < toDateKey()) {
+        cur.date = toDateKey();
+      }
+      cur.updatedAt = Date.now();
+      calTopics[idx] = cur;
+      saveCalTopics();
+    }
+
+    function moveCalTopicNextDay(id) {
+      const idx = calTopics.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      const cur = normalizeCalTopic(calTopics[idx]);
+      const base = cur.date < toDateKey() ? toDateKey() : cur.date;
+      cur.date = addDaysKey(base, 1);
+      cur.done = false;
+      cur.updatedAt = Date.now();
+      calTopics[idx] = cur;
+      saveCalTopics();
+    }
+
+    function deleteCalTopic(id) {
+      calTopics = calTopics.filter(t => t.id !== id);
+      saveCalTopics();
+    }
+
+    function rollOverOverdueTopics() {
+      const todayKey = toDateKey();
+      let moved = 0;
+      calTopics = calTopics.map(raw => {
+        const t = normalizeCalTopic(raw);
+        if (!t.done && t.date < todayKey) {
+          moved++;
+          return { ...t, date: todayKey, updatedAt: Date.now() };
+        }
+        return t;
+      });
+      if (moved > 0) {
+        saveCalTopics();
+        alert(`Spostati a oggi ${moved} argoment${moved === 1 ? 'o' : 'i'} non completat${moved === 1 ? 'o' : 'i'}.`);
+      } else {
+        alert('Nessun argomento arretrato da spostare.');
+      }
+    }
+
+    let calViewMode = 'week';
+    let calAnchorDate = toDateKey();
+
+    function setCalMode(mode) {
+      calViewMode = mode === 'month' ? 'month' : 'week';
+      document.getElementById('calModeWeek')?.classList.toggle('active', calViewMode === 'week');
+      document.getElementById('calModeMonth')?.classList.toggle('active', calViewMode === 'month');
+      renderCalendarPage();
+    }
+
+    function shiftCalPeriod(delta) {
+      const dt = fromDateKey(calAnchorDate);
+      if (calViewMode === 'week') {
+        dt.setDate(dt.getDate() + delta * 7);
+      } else {
+        dt.setMonth(dt.getMonth() + delta);
+      }
+      calAnchorDate = toDateKey(dt);
+      renderCalendarPage();
+    }
+
+    function jumpCalToday() {
+      calAnchorDate = toDateKey();
+      renderCalendarPage();
+    }
+
+    function addCalendarTopicFromForm(ev) {
+      if (ev) ev.preventDefault();
+      const dEl = document.getElementById('calNewDate');
+      const sEl = document.getElementById('calNewSubject');
+      const tEl = document.getElementById('calNewTitle');
+      if (!tEl || !tEl.value.trim()) return;
+      const dVal = (dEl && dEl.value) || toDateKey();
+      const sVal = (sEl && sEl.value) || 'principi';
+      addCalendarTopic(dVal, sVal, tEl.value.trim());
+      tEl.value = '';
+      tEl.focus();
+    }
+
+    function quickAddCalDay(ev, dateKey) {
+      if (ev) ev.preventDefault();
+      const form = ev.target;
+      const inp = form.querySelector('input[type="text"]');
+      const sel = form.querySelector('select');
+      if (!inp || !inp.value.trim()) return;
+      const subj = sel ? sel.value : 'principi';
+      addCalendarTopic(dateKey, subj, inp.value.trim());
+      inp.value = '';
+      inp.focus();
+    }
+
+    function renderCalendarPage() {
+      const gridWrap = document.getElementById('calGridContainer');
+      const labelEl = document.getElementById('calPeriodLabel');
+      if (!gridWrap || !labelEl) return;
+
+      const dateInput = document.getElementById('calNewDate');
+      if (dateInput && !dateInput.value) dateInput.value = toDateKey();
+
+      const subjFilter = document.getElementById('calFilterSubject')?.value || 'ALL';
+      const todayKey = toDateKey();
+      const anchor = fromDateKey(calAnchorDate);
+      const dayNames = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+
+      let days = [];
+      if (calViewMode === 'week') {
+        const diffToMon = (anchor.getDay() + 6) % 7;
+        const start = new Date(anchor);
+        start.setDate(anchor.getDate() - diffToMon);
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6);
+        labelEl.textContent = `${start.toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })} – ${end.toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' })}`;
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(start);
+          d.setDate(start.getDate() + i);
+          days.push({ key: toDateKey(d), dateObj: d, otherMonth: false });
+        }
+      } else {
+        labelEl.textContent = anchor.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+        const firstOfMonth = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+        const lastOfMonth = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0);
+        const startOffset = (firstOfMonth.getDay() + 6) % 7;
+        const start = new Date(firstOfMonth);
+        start.setDate(firstOfMonth.getDate() - startOffset);
+        const endOffset = (7 - ((lastOfMonth.getDay() + 6) % 7 + 1)) % 7;
+        const end = new Date(lastOfMonth);
+        end.setDate(lastOfMonth.getDate() + endOffset);
+        for (let cur = new Date(start); cur <= end; cur.setDate(cur.getDate() + 1)) {
+          const dCopy = new Date(cur);
+          days.push({
+            key: toDateKey(dCopy),
+            dateObj: dCopy,
+            otherMonth: dCopy.getMonth() !== anchor.getMonth()
+          });
+        }
+      }
+
+      const gridClass = calViewMode === 'week' ? 'cal-grid-week' : 'cal-grid-month';
+      const defaultSubj = subjFilter === 'chimica' ? 'chimica' : 'principi';
+
+      gridWrap.innerHTML = `<div class="${gridClass}">` + days.map(d => {
+        const isToday = d.key === todayKey;
+        const isPast = d.key < todayKey;
+        const entries = getEffectiveTopicsForDate(d.key, subjFilter);
+        const dName = dayNames[d.dateObj.getDay()];
+        const dNum = d.dateObj.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' });
+
+        const topicsHtml = entries.length ? entries.map(({ topic: t, carried }) => {
+          const subjLabel = t.subject === 'chimica' ? '⚗ Chimica' : '✿ Principi';
+          return `
+            <li class="cal-topic subj-${t.subject} ${t.done ? 'done' : ''}">
+              <label>
+                <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleCalTopicDone('${t.id}')" />
+                <span class="cal-topic-text">
+                  <span class="cal-subj-pill ${t.subject}">${subjLabel}</span>
+                  ${escapeHtml(t.title)}
+                  ${carried && !t.done ? '<span class="cal-carry-pill">rinviato</span>' : ''}
+                </span>
+              </label>
+              <div class="cal-topic-acts">
+                ${!t.done ? `<button type="button" class="cal-mini-btn" title="Sposta al giorno dopo" onclick="moveCalTopicNextDay('${t.id}')">→</button>` : ''}
+                <button type="button" class="cal-mini-btn" title="Elimina" onclick="deleteCalTopic('${t.id}')">✕</button>
+              </div>
+            </li>
+          `;
+        }).join('') : `<li style="color:var(--muted);font-size:0.8rem;padding:6px 2px;">Nessun argomento</li>`;
+
+        return `
+          <div class="cal-day ${isToday ? 'is-today' : ''} ${isPast ? 'is-past' : ''} ${d.otherMonth ? 'is-other-month' : ''}">
+            <div class="cal-day-head">
+              <div><span class="cal-day-name">${dName}</span> <span class="cal-day-date">${dNum}</span></div>
+              ${isToday ? '<span class="cal-today-tag">OGGI</span>' : ''}
+            </div>
+            <ul class="cal-topic-list">${topicsHtml}</ul>
+            <form class="cal-quick-add" onsubmit="quickAddCalDay(event, '${d.key}')">
+              <select aria-label="Materia">
+                <option value="principi" ${defaultSubj === 'principi' ? 'selected' : ''}>✿ Princ.</option>
+                <option value="chimica" ${defaultSubj === 'chimica' ? 'selected' : ''}>⚗ Chim.</option>
+              </select>
+              <input type="text" placeholder="+ argomento..." required />
+              <button type="submit" class="small primary">+</button>
+            </form>
+          </div>
+        `;
+      }).join('') + `</div>`;
+    }
+
+    function renderDashboardCalendar() {
+      const sec = document.getElementById('dashCalendarSection');
+      if (!sec) return;
+      if (window.NB !== 'principi' && window.NB !== 'chimica') {
+        sec.innerHTML = '';
+        return;
+      }
+      const subj = window.NB;
+      const subjTitle = subj === 'chimica' ? 'Chimica applicata' : 'Principi';
+      const todayKey = toDateKey();
+      const todayEntries = getEffectiveTopicsForDate(todayKey, subj);
+      const pendingToday = todayEntries.filter(e => !e.topic.done);
+      const carriedCount = pendingToday.filter(e => e.carried).length;
+
+      const listHtml = todayEntries.length
+        ? `<ul class="dash-cal-list">` + todayEntries.map(({ topic: t, carried }) => `
+            <li class="dash-cal-item ${t.done ? 'done' : ''}">
+              <label>
+                <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleCalTopicDone('${t.id}')" />
+                <span>${escapeHtml(t.title)}</span>
+              </label>
+              ${carried && !t.done ? '<span class="cal-carry-pill">dai giorni scorsi</span>' : ''}
+              ${!t.done ? `<button type="button" class="small" title="Sposta a domani" onclick="moveCalTopicNextDay('${t.id}')">Domani →</button>` : ''}
+            </li>
+          `).join('') + `</ul>`
+        : `<p class="muted" style="margin-top:8px;">Nessun argomento in programma oggi per <strong>${subjTitle}</strong>.</p>`;
+
+      const bannerHtml = carriedCount > 0
+        ? `<div class="dash-cal-banner">
+             <span>Hai <strong>${carriedCount}</strong> argoment${carriedCount === 1 ? 'o' : 'i'} non finit${carriedCount === 1 ? 'o' : 'i'} nei giorni precedenti.</span>
+             <button type="button" class="small" onclick="location.hash='#calendario';location.reload();">Apri calendario</button>
+           </div>`
+        : '';
+
+      sec.innerHTML = `
+        <div class="card dash-cal-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h3>Argomenti di oggi · ${subjTitle}</h3>
+            <button type="button" class="small" onclick="location.hash='#calendario';location.reload();">🗓️ Calendario completo</button>
+          </div>
+          ${listHtml}
+          ${bannerHtml}
+        </div>
+      `;
+    }
     function toggleNote(id) {
       if (openNotes.has(id)) openNotes.delete(id); else openNotes.add(id);
       renderList();
@@ -1259,6 +1946,7 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
 
     function setSyncBadge(state, text) {
       const badge = document.getElementById('syncBadge');
+      if (!badge) return;
       badge.className = `sync-badge ${state}`;
       badge.textContent = text;
     }
@@ -1355,11 +2043,12 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
           });
           if (!res.ok) throw new Error('Token non valido o errore rete');
           const gists = await res.json();
-          const found = gists.find(g => g.files && (g.files[GIST_FILENAME] || g.files[FC_GIST_FILENAME]));
+          const found = gists.find(g => g.files && (g.files[GIST_FILENAME] || g.files[FC_GIST_FILENAME] || g.files[CAL_GIST_FILENAME]));
           if (found) {
             syncCfg.gistId = found.id;
             localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg));
-            document.getElementById('ghGistIdInput').value = found.id;
+            const gidEl = document.getElementById('ghGistIdInput');
+            if (gidEl) gidEl.value = found.id;
           }
         }
 
@@ -1389,6 +2078,7 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
         const data = await res.json();
         const fileObj = data.files[GIST_FILENAME];
         const fcFileObj = data.files[FC_GIST_FILENAME];
+        const calFileObj = data.files[CAL_GIST_FILENAME];
 
         let needsPushBack = false;
 
@@ -1415,12 +2105,26 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
           needsPushBack = true;
         }
 
+        if (calFileObj && calFileObj.content) {
+          const cloudCal = JSON.parse(calFileObj.content);
+          if (Array.isArray(cloudCal)) {
+            const mergedCal = mergeByUpdatedAt(calTopics, cloudCal, normalizeCalTopic).filter(t => t.title);
+            if (mergedCal.length !== cloudCal.length) needsPushBack = true;
+            calTopics = mergedCal;
+            rawStorageSet(CAL_STORAGE_KEY, JSON.stringify(calTopics));
+          }
+        } else if (calTopics.length > 0) {
+          needsPushBack = true;
+        }
+
         saveData(true);
         if (needsPushBack) {
           await pushToCloud();
         }
 
         renderList();
+        renderDashboardCalendar();
+        if (document.getElementById('calPage')) renderCalendarPage();
         if (document.getElementById('view-full').classList.contains('active')) renderFullTable();
         if (document.getElementById('view-flashcards').classList.contains('active')) {
           startFcQueue();
@@ -1449,6 +2153,9 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
           },
           [FC_GIST_FILENAME]: {
             content: JSON.stringify(flashcards, null, 2)
+          },
+          [CAL_GIST_FILENAME]: {
+            content: JSON.stringify(calTopics, null, 2)
           }
         }
       };
@@ -1473,7 +2180,8 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
         if (!syncCfg.gistId && data.id) {
           syncCfg.gistId = data.id;
           localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg));
-          document.getElementById('ghGistIdInput').value = data.id;
+          const gidEl = document.getElementById('ghGistIdInput');
+          if (gidEl) gidEl.value = data.id;
         }
         setSyncBadge('ok', '☁️ Sincronizzato');
       } catch (err) {
@@ -2288,6 +2996,7 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
       const allK = avg([...exItems.map(exKnowledge), ...thParts]);
 
       renderTodos();
+      renderDashboardCalendar();
       rings.innerHTML = `<h3>Quanto sai oggi</h3>
         <div class="ring-row">
           ${ringSvg(thK, 'Teoria', `${thItems.length} es. di teoria + ${flashcards.length} flashcard`, 'var(--theory)')}
@@ -2983,10 +3692,11 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
     // --- BACKUP ---
     function exportJSON() {
       const payload = {
-        version: 3,
+        version: 4,
         exercises,
         flashcards,
-        todos
+        todos,
+        calendar: calTopics
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -3009,6 +3719,10 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
             if (Array.isArray(imported.exercises)) exercises = imported.exercises.map(normalizeExercise);
             if (Array.isArray(imported.flashcards)) flashcards = imported.flashcards.map(normalizeCard);
             if (Array.isArray(imported.todos)) { todos = imported.todos; saveTodos(); renderTodos(); }
+            if (Array.isArray(imported.calendar)) {
+              calTopics = imported.calendar.map(normalizeCalTopic).filter(t => t.title);
+              rawStorageSet(CAL_STORAGE_KEY, JSON.stringify(calTopics));
+            }
           } else {
             throw new Error('Formato non valido');
           }
@@ -3017,6 +3731,8 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
           editingExerciseId = null;
           saveData();
           renderList();
+          renderDashboardCalendar();
+          if (document.getElementById('calPage')) renderCalendarPage();
           if (document.getElementById('view-full').classList.contains('active')) renderFullTable();
           if (document.getElementById('view-flashcards').classList.contains('active')) {
             startFcQueue();
@@ -3068,6 +3784,9 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
     renderFcSummary();
     renderList();
     renderDashboard();
+    if (window.NB === 'calendario') {
+      renderCalendarPage();
+    }
     if (syncCfg.token) {
       initCloudSync(false);
     }
