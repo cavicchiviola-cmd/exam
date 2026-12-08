@@ -330,6 +330,32 @@
     .chapter-group:nth-child(4n+3) .chapter-header { border-left-color: var(--green); background: color-mix(in srgb, var(--n-mint) 55%, var(--surface)); }
     .chapter-group:nth-child(4n+4) .chapter-header { border-left-color: var(--yellow); background: color-mix(in srgb, var(--n-butter) 55%, var(--surface)); }
     .chapter-title { font-family: "Caveat", cursive; font-weight: 700; font-size: 1.45rem; line-height: 1.1; }
+    .chap-edit-btn {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 2px 7px;
+      font-size: 0.76rem;
+      border-radius: 8px;
+      line-height: 1.25;
+    }
+    .chap-edit-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .chapter-rename-bar {
+      padding: 10px 16px;
+      background: var(--bg);
+      border-top: 1px dashed var(--border);
+      border-bottom: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .chapter-rename-bar input {
+      flex: 1;
+      min-width: 170px;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+    }
     .badge-file {
       font-size: 0.74rem;
       font-weight: 700;
@@ -364,7 +390,76 @@
     }
     .ex-item:hover { background: color-mix(in srgb, var(--n-pink) 25%, transparent); }
     .ex-info { flex: 1; min-width: 220px; }
-    .ex-name { font-weight: 600; font-size: 0.97rem; }
+    .ex-name { font-weight: 600; font-size: 0.97rem; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .quick-rename-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 1px 6px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+      line-height: 1.2;
+    }
+    .quick-rename-btn:hover { background: var(--surface-2); color: var(--accent); border-color: var(--border); }
+    .quick-title-edit {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+      width: 100%;
+    }
+    .quick-title-edit input {
+      flex: 1;
+      min-width: 200px;
+      padding: 5px 10px;
+      font-size: 0.9rem;
+    }
+    .chapter-quick-add {
+      padding: 10px 16px;
+      border-top: 1.5px dashed var(--border);
+      background: color-mix(in srgb, var(--surface-2) 65%, var(--surface));
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .chapter-quick-add input[type="text"] {
+      flex: 1.5;
+      min-width: 190px;
+      padding: 6px 10px;
+      font-size: 0.86rem;
+    }
+    .chapter-quick-add input.sol-quick-inp {
+      flex: 1;
+      min-width: 150px;
+    }
+    .chapter-quick-add select {
+      min-width: 115px;
+      padding: 6px 9px;
+      font-size: 0.84rem;
+    }
+    .top-quick-add-card {
+      margin-bottom: 18px;
+      padding: 14px 16px;
+    }
+    .top-quick-add-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .top-quick-add-form input[type="text"] {
+      min-width: 150px;
+      padding: 7px 11px;
+      font-size: 0.88rem;
+    }
+    .top-quick-add-form select {
+      min-width: 120px;
+      padding: 7px 10px;
+      font-size: 0.86rem;
+    }
     .ex-note {
       font-family: "Caveat", cursive;
       font-size: 1.15rem;
@@ -705,7 +800,7 @@
     table.full-table { min-width: 920px; }
     .shuffle-title { overflow-x: auto; }
     .ex-sol-box, .shuffle-sol-box { white-space: normal; }
-    .ex-sol-box > div:last-child, .shuffle-sol-box > div:last-child { white-space: pre-line; }
+    .ex-sol-box > div:last-child, .shuffle-sol-box > div:last-child { white: pre-line; }
 
     #landing{display:none;position:fixed;inset:0;z-index:100;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:20px;background-color:var(--desk);background-image:radial-gradient(var(--desk-dot) 2.5px,transparent 3px);background-size:26px 26px;text-align:center}
     html.show-landing #landing{display:flex}
@@ -755,6 +850,8 @@
     .cal-topic-acts{display:flex;gap:2px;flex:none;}
     .cal-mini-btn{background:transparent;border:none;padding:1px 5px;font-size:0.78rem;color:var(--muted);border-radius:6px;}
     .cal-mini-btn:hover{background:var(--surface-2);color:var(--accent);}
+    .cal-edit-row{display:flex;gap:5px;align-items:center;width:100%;}
+    .cal-edit-row input{flex:1;min-width:0;padding:4px 8px;font-size:0.84rem;border-radius:8px;}
     .cal-quick-add{display:flex;gap:5px;margin-top:auto;padding-top:4px;}
     .cal-quick-add input{flex:1;min-width:0;padding:5px 8px;font-size:0.8rem;border-radius:8px;}
     .cal-quick-add select{min-width:0;padding:5px 6px;font-size:0.78rem;border-radius:8px;}
@@ -762,6 +859,9 @@
 
     /* Sezione calendario nelle dashboard Principi e Chimica */
     .dash-cal-card{margin-bottom:22px;}
+    .dash-cal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+    .dash-cal-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+    .dash-cal-controls select{min-width:0;padding:5px 10px;font-size:0.82rem;}
     .dash-cal-list{list-style:none;display:grid;gap:8px;margin-top:10px;}
     .dash-cal-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);}
     .dash-cal-item label{display:flex;align-items:center;gap:8px;flex:1;margin:0;cursor:pointer;font-weight:600;color:var(--text);overflow-wrap:anywhere;}
@@ -1035,6 +1135,10 @@
           <option value="principi">✿ Solo Principi</option>
           <option value="chimica">⚗ Solo Chimica applicata</option>
         </select>
+        <select id="calSortMode" onchange="setCalSortMode(this.value)" title="Ordine argomenti">
+          <option value="added">Ordine: Data di aggiunta</option>
+          <option value="alpha">Ordine: Alfabetico (A–Z)</option>
+        </select>
         <button class="small" onclick="rollOverOverdueTopics()">↪ Porta a oggi i non finiti</button>
         <button class="small" onclick="location.hash='';location.reload();">🌸 Fiori</button>
       </div>
@@ -1104,7 +1208,7 @@
   <div id="view-list" class="view">
     <div class="view-intro">
       <h2>Esercizi</h2>
-      <p>Tutti i tuoi esercizi divisi per file e capitolo. Dopo averne rifatto uno, dagli un colore: il colore decide quando te lo riproporrò (rosso presto, verde sempre più in là).</p>
+      <p>Tutti i tuoi esercizi divisi per file e capitolo. Puoi aggiungere nuovi esercizi direttamente qui, rinominare capitoli e titoli al volo con <code>✎</code> e assegnare il colore del semaforo.</p>
     </div>
     <div class="sub-tabs">
       <button id="exSubBtn-list" class="small active" onclick="switchView('list', document.getElementById('tab-ex'))">📖 Per capitolo</button>
@@ -1112,6 +1216,24 @@
     </div>
     <div class="stats-grid" id="statsGrid"></div>
     <div class="progress-bar" id="progressBar"></div>
+
+    <div class="card top-quick-add-card">
+      <h3>➕ Aggiungi esercizio qui</h3>
+      <form class="top-quick-add-form" onsubmit="addExerciseFromTopBar(event)">
+        <input type="text" id="topAddFile" list="listFilesDatalist" placeholder="File / Dispensa..." required />
+        <input type="text" id="topAddChapter" list="listChaptersDatalist" placeholder="Capitolo..." required />
+        <select id="topAddType" aria-label="Tipo">
+          <option value="exercise">🛠️ Esercizio</option>
+          <option value="theory">📖 Teoria</option>
+        </select>
+        <input type="text" id="topAddTitle" placeholder="Nome o titolo del nuovo esercizio..." style="flex:2; min-width:210px;" required />
+        <input type="text" id="topAddSolution" placeholder="Soluzione LaTeX (opz.)..." />
+        <button type="submit" class="primary small">Aggiungi</button>
+      </form>
+      <datalist id="listFilesDatalist"></datalist>
+      <datalist id="listChaptersDatalist"></datalist>
+    </div>
+
     <div class="filters">
       <select id="filterFile" onchange="onFilterFileChange()">
         <option value="ALL">Tutti i File</option>
@@ -1550,6 +1672,7 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
 
     // --- CALENDARIO CONDIVISO (PRINCIPI & CHIMICA APPLICATA) ---
     const CAL_STORAGE_KEY = 'exam_tracker_calendar_v1';
+    const CAL_SORT_KEY = 'exam_tracker_calendar_sort_v1';
     let calTopics = [];
     try {
       calTopics = JSON.parse(rawStorageGet(CAL_STORAGE_KEY) || '[]');
@@ -1557,6 +1680,9 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
     } catch {
       calTopics = [];
     }
+
+    let calSortMode = rawStorageGet(CAL_SORT_KEY) === 'alpha' ? 'alpha' : 'added';
+    let editingCalTopicId = null;
 
     function toDateKey(d = new Date()) {
       const y = d.getFullYear();
@@ -1582,6 +1708,9 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
       const subj = t && t.subject === 'chimica' ? 'chimica' : 'principi';
       const orig = (t && t.originalDate) || (t && t.date) || todayKey;
       const dt = (t && t.date) || todayKey;
+      const created = typeof (t && t.createdAt) === 'number'
+        ? t.createdAt
+        : (typeof (t && t.updatedAt) === 'number' ? t.updatedAt : Date.now());
       return {
         id: (t && t.id) || genId('cal_'),
         subject: subj,
@@ -1589,11 +1718,30 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
         date: dt,
         originalDate: orig,
         done: Boolean(t && t.done),
-        updatedAt: typeof (t && t.updatedAt) === 'number' ? t.updatedAt : Date.now()
+        createdAt: created,
+        updatedAt: typeof (t && t.updatedAt) === 'number' ? t.updatedAt : created
       };
     }
 
     calTopics = calTopics.map(normalizeCalTopic).filter(t => t.title);
+
+    function setCalSortMode(mode) {
+      calSortMode = mode === 'alpha' ? 'alpha' : 'added';
+      rawStorageSet(CAL_SORT_KEY, calSortMode);
+      const selCal = document.getElementById('calSortMode');
+      if (selCal) selCal.value = calSortMode;
+      const selDash = document.getElementById('dashCalSort');
+      if (selDash) selDash.value = calSortMode;
+      if (document.getElementById('calPage')) renderCalendarPage();
+      if (document.getElementById('dashCalendarSection')) renderDashboardCalendar();
+    }
+
+    function compareCalEntries(a, b) {
+      if (calSortMode === 'alpha') {
+        return a.topic.title.localeCompare(b.topic.title, 'it', { numeric: true, sensitivity: 'base' });
+      }
+      return (a.topic.createdAt || 0) - (b.topic.createdAt || 0);
+    }
 
     function saveCalTopics(skipPush = false) {
       rawStorageSet(CAL_STORAGE_KEY, JSON.stringify(calTopics));
@@ -1619,6 +1767,7 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
           items.push({ topic: t, carried: true });
         }
       }
+      items.sort(compareCalEntries);
       return items;
     }
 
@@ -1627,6 +1776,7 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
       if (!cleanTitle) return false;
       const dKey = dateKey || toDateKey();
       const subj = subject === 'chimica' ? 'chimica' : 'principi';
+      const now = Date.now();
       calTopics.push(normalizeCalTopic({
         id: genId('cal_'),
         subject: subj,
@@ -1634,10 +1784,45 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
         date: dKey,
         originalDate: dKey,
         done: false,
-        updatedAt: Date.now()
+        createdAt: now,
+        updatedAt: now
       }));
       saveCalTopics();
       return true;
+    }
+
+    function startEditCalTopic(id, inputSelector = null) {
+      editingCalTopicId = id;
+      if (document.getElementById('calPage')) renderCalendarPage();
+      if (document.getElementById('dashCalendarSection')) renderDashboardCalendar();
+      const target = (inputSelector && document.querySelector(inputSelector)) ||
+        document.getElementById(`calEditInp-${id}`) ||
+        document.getElementById(`dashCalEditInp-${id}`);
+      if (target) {
+        target.focus();
+        target.select();
+      }
+    }
+
+    function cancelEditCalTopic() {
+      editingCalTopicId = null;
+      if (document.getElementById('calPage')) renderCalendarPage();
+      if (document.getElementById('dashCalendarSection')) renderDashboardCalendar();
+    }
+
+    function saveEditCalTopic(id, inputId) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const nextTitle = inp.value.trim();
+      if (!nextTitle) return alert('Il titolo dell\'argomento non può essere vuoto.');
+      const idx = calTopics.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      const cur = normalizeCalTopic(calTopics[idx]);
+      cur.title = nextTitle;
+      cur.updatedAt = Date.now();
+      calTopics[idx] = cur;
+      editingCalTopicId = null;
+      saveCalTopics();
     }
 
     function toggleCalTopicDone(id) {
@@ -1667,6 +1852,7 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
     }
 
     function deleteCalTopic(id) {
+      if (editingCalTopicId === id) editingCalTopicId = null;
       calTopics = calTopics.filter(t => t.id !== id);
       saveCalTopics();
     }
@@ -1746,6 +1932,9 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
       const labelEl = document.getElementById('calPeriodLabel');
       if (!gridWrap || !labelEl) return;
 
+      const sortSel = document.getElementById('calSortMode');
+      if (sortSel) sortSel.value = calSortMode;
+
       const dateInput = document.getElementById('calNewDate');
       if (dateInput && !dateInput.value) dateInput.value = toDateKey();
 
@@ -1799,6 +1988,18 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
 
         const topicsHtml = entries.length ? entries.map(({ topic: t, carried }) => {
           const subjLabel = t.subject === 'chimica' ? '⚗ Chimica' : '✿ Principi';
+          if (editingCalTopicId === t.id) {
+            const editInpId = `calEditInp-${t.id}`;
+            return `
+              <li class="cal-topic subj-${t.subject}">
+                <div class="cal-edit-row">
+                  <input type="text" id="${editInpId}" value="${escapeHtml(t.title)}" onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditCalTopic('${t.id}','${editInpId}');}else if(event.key==='Escape'){cancelEditCalTopic();}" />
+                  <button type="button" class="small primary" title="Salva titolo" onclick="saveEditCalTopic('${t.id}','${editInpId}')">✓</button>
+                  <button type="button" class="cal-mini-btn" title="Annulla" onclick="cancelEditCalTopic()">✕</button>
+                </div>
+              </li>
+            `;
+          }
           return `
             <li class="cal-topic subj-${t.subject} ${t.done ? 'done' : ''}">
               <label>
@@ -1810,6 +2011,7 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
                 </span>
               </label>
               <div class="cal-topic-acts">
+                <button type="button" class="cal-mini-btn" title="Modifica titolo" onclick="startEditCalTopic('${t.id}', '#calEditInp-${t.id}')">✎</button>
                 ${!t.done ? `<button type="button" class="cal-mini-btn" title="Sposta al giorno dopo" onclick="moveCalTopicNextDay('${t.id}')">→</button>` : ''}
                 <button type="button" class="cal-mini-btn" title="Elimina" onclick="deleteCalTopic('${t.id}')">✕</button>
               </div>
@@ -1852,16 +2054,31 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
       const carriedCount = pendingToday.filter(e => e.carried).length;
 
       const listHtml = todayEntries.length
-        ? `<ul class="dash-cal-list">` + todayEntries.map(({ topic: t, carried }) => `
-            <li class="dash-cal-item ${t.done ? 'done' : ''}">
-              <label>
-                <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleCalTopicDone('${t.id}')" />
-                <span>${escapeHtml(t.title)}</span>
-              </label>
-              ${carried && !t.done ? '<span class="cal-carry-pill">dai giorni scorsi</span>' : ''}
-              ${!t.done ? `<button type="button" class="small" title="Sposta a domani" onclick="moveCalTopicNextDay('${t.id}')">Domani →</button>` : ''}
-            </li>
-          `).join('') + `</ul>`
+        ? `<ul class="dash-cal-list">` + todayEntries.map(({ topic: t, carried }) => {
+            if (editingCalTopicId === t.id) {
+              const editInpId = `dashCalEditInp-${t.id}`;
+              return `
+                <li class="dash-cal-item">
+                  <div class="cal-edit-row">
+                    <input type="text" id="${editInpId}" value="${escapeHtml(t.title)}" onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditCalTopic('${t.id}','${editInpId}');}else if(event.key==='Escape'){cancelEditCalTopic();}" />
+                    <button type="button" class="small primary" onclick="saveEditCalTopic('${t.id}','${editInpId}')">Salva</button>
+                    <button type="button" class="small" onclick="cancelEditCalTopic()">Annulla</button>
+                  </div>
+                </li>
+              `;
+            }
+            return `
+              <li class="dash-cal-item ${t.done ? 'done' : ''}">
+                <label>
+                  <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleCalTopicDone('${t.id}')" />
+                  <span>${escapeHtml(t.title)}</span>
+                </label>
+                ${carried && !t.done ? '<span class="cal-carry-pill">dai giorni scorsi</span>' : ''}
+                <button type="button" class="small" title="Modifica titolo" onclick="startEditCalTopic('${t.id}', '#dashCalEditInp-${t.id}')">✎</button>
+                ${!t.done ? `<button type="button" class="small" title="Sposta a domani" onclick="moveCalTopicNextDay('${t.id}')">Domani →</button>` : ''}
+              </li>
+            `;
+          }).join('') + `</ul>`
         : `<p class="muted" style="margin-top:8px;">Nessun argomento in programma oggi per <strong>${subjTitle}</strong>.</p>`;
 
       const bannerHtml = carriedCount > 0
@@ -1873,9 +2090,15 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
 
       sec.innerHTML = `
         <div class="card dash-cal-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="dash-cal-head">
             <h3>Argomenti di oggi · ${subjTitle}</h3>
-            <button type="button" class="small" onclick="location.hash='#calendario';location.reload();">🗓️ Calendario completo</button>
+            <div class="dash-cal-controls">
+              <select id="dashCalSort" aria-label="Ordina argomenti" onchange="setCalSortMode(this.value)">
+                <option value="added" ${calSortMode === 'added' ? 'selected' : ''}>Ordine: Data aggiunta</option>
+                <option value="alpha" ${calSortMode === 'alpha' ? 'selected' : ''}>Ordine: Alfabetico (A–Z)</option>
+              </select>
+              <button type="button" class="small" onclick="location.hash='#calendario';location.reload();">🗓️ Calendario completo</button>
+            </div>
           </div>
           ${listHtml}
           ${bannerHtml}
@@ -1896,13 +2119,10 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
     }
 
     let editingExerciseId = null;
+    let quickRenamingId = null;
+    let renamingChapterKey = null;
     let visibleSolutions = new Set();
     let shuffleSolVisible = false;
-
-    // Flashcard session state
-    let fcQueue = [];
-    let fcCurrentId = null;
-    let fcRevealed = false;
 
     function genId(prefix = '') {
       return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -2807,15 +3027,117 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
     }
 
     // --- IMPORT PARSER ESERCIZI (CON CONTROLLO DUPLICATI E SOLUZIONE LATEX OPZIONALE "::") ---
+    function addExerciseItem({ file, chapter, type = 'exercise', rawTitle, solution = '' }) {
+      const cleanFile = String(file || '').trim() || 'File Generale';
+      const cleanChapter = String(chapter || '').trim() || 'Generale';
+      let itemType = type === 'theory' ? 'theory' : 'exercise';
+      let cleanTitle = String(rawTitle || '').trim().replace(/^[-*•]\s+/, '').trim();
+      let cleanSolution = String(solution || '').trim();
+
+      const tagMatch = cleanTitle.match(/^\[(teoria|theory|esercizio|esercizi|exercise)\]\s*/i);
+      if (tagMatch) {
+        const tag = tagMatch[1].toLowerCase();
+        itemType = (tag === 'teoria' || tag === 'theory') ? 'theory' : 'exercise';
+        cleanTitle = cleanTitle.slice(tagMatch[0].length).trim();
+      }
+
+      if (!cleanSolution && cleanTitle.includes('::')) {
+        const sepIdx = cleanTitle.indexOf('::');
+        cleanSolution = cleanTitle.slice(sepIdx + 2).trim();
+        cleanTitle = cleanTitle.slice(0, sepIdx).trim();
+      }
+
+      if (!cleanTitle) return { added: false, duplicate: false };
+
+      const key = `${cleanFile.toLowerCase()}|||${cleanChapter.toLowerCase()}|||${cleanTitle.toLowerCase()}`;
+      const isDuplicate = exercises.some(
+        e => `${(e.file || '').toLowerCase()}|||${(e.chapter || '').toLowerCase()}|||${(e.title || '').toLowerCase()}` === key
+      );
+      if (isDuplicate) return { added: false, duplicate: true };
+
+      exercises.push({
+        id: genId(),
+        file: cleanFile,
+        chapter: cleanChapter,
+        type: itemType,
+        title: cleanTitle,
+        solution: cleanSolution,
+        status: 'todo',
+        note: '',
+        updatedAt: Date.now()
+      });
+      return { added: true, duplicate: false };
+    }
+
+    function addExerciseFromTopBar(ev) {
+      if (ev) ev.preventDefault();
+      const fEl = document.getElementById('topAddFile');
+      const cEl = document.getElementById('topAddChapter');
+      const tyEl = document.getElementById('topAddType');
+      const tiEl = document.getElementById('topAddTitle');
+      const sEl = document.getElementById('topAddSolution');
+      if (!tiEl || !tiEl.value.trim()) return;
+
+      const fileVal = (fEl && fEl.value.trim()) || (document.getElementById('filterFile')?.value !== 'ALL' ? document.getElementById('filterFile').value : 'File Generale');
+      const chapVal = (cEl && cEl.value.trim()) || (document.getElementById('filterChapter')?.value !== 'ALL' ? document.getElementById('filterChapter').value : 'Generale');
+      const res = addExerciseItem({
+        file: fileVal,
+        chapter: chapVal,
+        type: tyEl ? tyEl.value : 'exercise',
+        rawTitle: tiEl.value,
+        solution: sEl ? sEl.value : ''
+      });
+
+      if (res.duplicate) {
+        return alert('Questo esercizio è già presente in questo file e capitolo.');
+      }
+      if (!res.added) return;
+
+      tiEl.value = '';
+      if (sEl) sEl.value = '';
+      collapsedGroups.delete(`${fileVal}|||${chapVal}`);
+      saveCollapsedGroups();
+      saveData();
+      renderList();
+      tiEl.focus();
+    }
+
+    function addExerciseInChapter(ev, fileName, chapterName, groupKey) {
+      if (ev) ev.preventDefault();
+      const form = ev.target;
+      const titleInp = form.querySelector('.chap-new-title');
+      const typeSel = form.querySelector('.chap-new-type');
+      const solInp = form.querySelector('.chap-new-sol');
+      if (!titleInp || !titleInp.value.trim()) return;
+
+      const res = addExerciseItem({
+        file: fileName,
+        chapter: chapterName,
+        type: typeSel ? typeSel.value : 'exercise',
+        rawTitle: titleInp.value,
+        solution: solInp ? solInp.value : ''
+      });
+
+      if (res.duplicate) {
+        return alert('Questo esercizio è già presente in questo capitolo.');
+      }
+      if (!res.added) return;
+
+      if (groupKey) {
+        collapsedGroups.delete(groupKey);
+        saveCollapsedGroups();
+      }
+      saveData();
+      renderList();
+      const updatedForm = [...document.querySelectorAll('.chapter-group')].find(g => g.dataset.groupKey === groupKey)?.querySelector('.chap-new-title');
+      if (updatedForm) updatedForm.focus();
+    }
+
     function processImport() {
       const fileName = document.getElementById('importFileName').value.trim() || 'File Generale';
       const defaultType = document.getElementById('importType').value || 'exercise';
       const rawText = document.getElementById('importText').value.trim();
       if (!rawText) return alert('Incolla almeno un esercizio!');
-
-      const existingKeys = new Set(
-        exercises.map(e => `${(e.file || '').toLowerCase()}|||${(e.chapter || '').toLowerCase()}|||${(e.title || '').toLowerCase()}`)
-      );
 
       const lines = rawText.split('\n');
       let currentChapter = 'Generale';
@@ -2823,50 +3145,20 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
       let skippedCount = 0;
 
       lines.forEach(line => {
-        let clean = line.trim();
+        const clean = line.trim();
         if (!clean) return;
 
         if (/^#{1,4}\s+/.test(clean) || /^capitolo\s+\d+/i.test(clean)) {
           currentChapter = clean.replace(/^#{1,4}\s+/, '').replace(/\*\*/g, '').trim();
         } else {
-          clean = clean.replace(/^[-*•]\s+/, '').trim();
-          let itemType = defaultType;
-
-          const tagMatch = clean.match(/^\[(teoria|theory|esercizio|esercizi|exercise)\]\s*/i);
-          if (tagMatch) {
-            const tag = tagMatch[1].toLowerCase();
-            itemType = (tag === 'teoria' || tag === 'theory') ? 'theory' : 'exercise';
-            clean = clean.slice(tagMatch[0].length).trim();
-          }
-
-          let solution = '';
-          if (clean.includes('::')) {
-            const sepIdx = clean.indexOf('::');
-            solution = clean.slice(sepIdx + 2).trim();
-            clean = clean.slice(0, sepIdx).trim();
-          }
-
-          if (clean) {
-            const key = `${fileName.toLowerCase()}|||${currentChapter.toLowerCase()}|||${clean.toLowerCase()}`;
-            if (existingKeys.has(key)) {
-              skippedCount++;
-              return;
-            }
-            existingKeys.add(key);
-
-            exercises.push({
-              id: genId(),
-              file: fileName,
-              chapter: currentChapter,
-              type: itemType,
-              title: clean,
-              solution,
-              status: 'todo',
-              note: '',
-              updatedAt: Date.now()
-            });
-            addedCount++;
-          }
+          const res = addExerciseItem({
+            file: fileName,
+            chapter: currentChapter,
+            type: defaultType,
+            rawTitle: clean
+          });
+          if (res.added) addedCount++;
+          else if (res.duplicate) skippedCount++;
         }
       });
 
@@ -2922,7 +3214,17 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
 
     function onFilterFileChange() {
       updateChapterSelectForFile('filterFile', 'filterChapter');
+      syncQuickAddDefaultsFromFilters();
       renderList();
+    }
+
+    function syncQuickAddDefaultsFromFilters() {
+      const fVal = document.getElementById('filterFile')?.value;
+      const cVal = document.getElementById('filterChapter')?.value;
+      const topF = document.getElementById('topAddFile');
+      const topC = document.getElementById('topAddChapter');
+      if (topF && !topF.value && fVal && fVal !== 'ALL') topF.value = fVal;
+      if (topC && !topC.value && cVal && cVal !== 'ALL') topC.value = cVal;
     }
 
     function resetListFilters() {
@@ -2942,6 +3244,7 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
 
     function updateDropdowns() {
       const files = [...new Set(exercises.map(e => e.file))];
+      const chapters = [...new Set(exercises.map(e => e.chapter))];
 
       ['filterFile', 'shuffleFile'].forEach(id => {
         const el = document.getElementById(id);
@@ -2951,8 +3254,14 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
         if (files.includes(prev)) el.value = prev;
       });
 
+      const filesDl = document.getElementById('listFilesDatalist');
+      if (filesDl) filesDl.innerHTML = files.map(f => `<option value="${escapeHtml(f)}"></option>`).join('');
+      const chapsDl = document.getElementById('listChaptersDatalist');
+      if (chapsDl) chapsDl.innerHTML = chapters.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+
       updateChapterSelectForFile('filterFile', 'filterChapter');
       updateChapterSelectForFile('shuffleFile', 'shuffleChapter');
+      syncQuickAddDefaultsFromFilters();
     }
 
     // ===== Dashboard conoscenza =====
@@ -3118,6 +3427,59 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
       saveCollapsedGroups();
     }
 
+    function startRenameChapterGroup(ev, groupKey, oldFile, oldChapter) {
+      if (ev) ev.stopPropagation();
+      renamingChapterKey = groupKey;
+      collapsedGroups.delete(groupKey);
+      saveCollapsedGroups();
+      renderList();
+      const inp = document.getElementById('chap-rename-title-inp');
+      if (inp) {
+        inp.focus();
+        inp.select();
+      }
+    }
+
+    function cancelRenameChapterGroup() {
+      renamingChapterKey = null;
+      renderList();
+    }
+
+    function saveRenameChapterGroup(ev, oldFile, oldChapter, oldGroupKey) {
+      if (ev) ev.preventDefault();
+      const chapInp = document.getElementById('chap-rename-title-inp');
+      const fileInp = document.getElementById('chap-rename-file-inp');
+      if (!chapInp || !fileInp) return;
+
+      const nextChapter = chapInp.value.trim();
+      const nextFile = fileInp.value.trim() || oldFile;
+      if (!nextChapter) return alert('Il titolo del capitolo non può essere vuoto.');
+
+      const now = Date.now();
+      let updatedCount = 0;
+      exercises.forEach(ex => {
+        if (ex.file === oldFile && ex.chapter === oldChapter) {
+          ex.file = nextFile;
+          ex.chapter = nextChapter;
+          ex.updatedAt = now;
+          updatedCount++;
+        }
+      });
+
+      const nextKey = `${nextFile}|||${nextChapter}`;
+      if (collapsedGroups.has(oldGroupKey)) {
+        collapsedGroups.delete(oldGroupKey);
+        collapsedGroups.add(nextKey);
+      }
+      saveCollapsedGroups();
+      renamingChapterKey = null;
+
+      if (updatedCount > 0) {
+        saveData();
+      }
+      renderList();
+    }
+
     function expandAllChapters(expand) {
       const groups = document.querySelectorAll('#exerciseContainer .chapter-group');
       groups.forEach(grp => {
@@ -3134,8 +3496,38 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
       saveCollapsedGroups();
     }
 
+    function startQuickRename(id) {
+      quickRenamingId = id;
+      editingExerciseId = null;
+      renderList();
+      const inp = document.getElementById(`quick-title-${id}`);
+      if (inp) {
+        inp.focus();
+        inp.select();
+      }
+    }
+
+    function cancelQuickRename() {
+      quickRenamingId = null;
+      renderList();
+    }
+
+    function saveQuickRename(id) {
+      const ex = exercises.find(e => e.id === id);
+      const inp = document.getElementById(`quick-title-${id}`);
+      if (!ex || !inp) return;
+      const nextTitle = inp.value.trim();
+      if (!nextTitle) return alert('Il titolo non può essere vuoto.');
+      ex.title = nextTitle;
+      ex.updatedAt = Date.now();
+      quickRenamingId = null;
+      saveData();
+      renderList();
+    }
+
     function toggleInlineEdit(id) {
       editingExerciseId = editingExerciseId === id ? null : id;
+      if (editingExerciseId === id) quickRenamingId = null;
       renderList();
     }
 
@@ -3200,7 +3592,7 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
 
       if (!filtered.length) {
         summaryEl.textContent = '0 elementi mostrati';
-        container.innerHTML = `<p style="text-align:center; color:var(--muted); padding: 30px;">Nessun elemento trovato con questi filtri.</p>`;
+        container.innerHTML = `<p style="text-align:center; color:var(--muted); padding: 30px;">Nessun elemento trovato con questi filtri. Puoi aggiungerne uno qui sopra.</p>`;
         return;
       }
 
@@ -3226,12 +3618,14 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
 
       container.innerHTML = groupList.map(g => {
         const isCollapsed = collapsedGroups.has(g.key);
+        const isRenamingGroup = renamingChapterKey === g.key;
         return `
           <div class="chapter-group" data-group-key="${escapeHtml(g.key)}">
             <div class="chapter-header" onclick="toggleChapterGroup('${escapeJsStr(g.key)}', this)">
               <div class="chapter-left">
                 <span class="badge-file">${escapeHtml(g.file)}</span>
                 <span class="chapter-title">${escapeHtml(g.chapter)}</span>
+                <button type="button" class="chap-edit-btn" title="Modifica titolo capitolo o file" onclick="startRenameChapterGroup(event, '${escapeJsStr(g.key)}', '${escapeJsStr(g.file)}', '${escapeJsStr(g.chapter)}')">✎</button>
               </div>
               <div class="chapter-right">
                 <div class="chap-pills" title="Riepilogo semaforo capitolo">
@@ -3243,20 +3637,39 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
                 <span style="color:var(--muted)">${g.items.length} elem.</span>
               </div>
             </div>
+            ${isRenamingGroup ? `
+              <form class="chapter-rename-bar" onsubmit="saveRenameChapterGroup(event, '${escapeJsStr(g.file)}', '${escapeJsStr(g.chapter)}', '${escapeJsStr(g.key)}')">
+                <input type="text" id="chap-rename-title-inp" value="${escapeHtml(g.chapter)}" placeholder="Titolo del capitolo..." onkeydown="if(event.key==='Escape'){cancelRenameChapterGroup();}" required />
+                <input type="text" id="chap-rename-file-inp" value="${escapeHtml(g.file)}" placeholder="File / Dispensa..." onkeydown="if(event.key==='Escape'){cancelRenameChapterGroup();}" />
+                <button type="submit" class="primary small">Salva blocco</button>
+                <button type="button" class="small" onclick="cancelRenameChapterGroup()">Annulla</button>
+              </form>
+            ` : ''}
             <div class="ex-list" style="display:${isCollapsed ? 'none' : 'block'}">
               ${g.items.map(e => {
                 const type = getItemType(e);
                 const stClass = ['todo', 'red', 'yellow', 'green'].includes(e.status) ? `st-${e.status}` : 'st-todo';
                 const isEditing = editingExerciseId === e.id;
+                const isQuickRenaming = quickRenamingId === e.id;
                 const hasSol = Boolean((e.solution || '').trim());
                 const showSol = hasSol && visibleSolutions.has(e.id);
 
                 return `
                   <div class="ex-item ${stClass}">
                     <div class="ex-info">
-                      <div class="ex-name">${escapeHtml(e.title)} ${getTypeBadge(type)} ${dueLabel(e)}
+                      <div class="ex-name">
+                        <span>${escapeHtml(e.title)}</span>
+                        <button type="button" class="quick-rename-btn" title="Modifica nome" onclick="startQuickRename('${e.id}')">✎</button>
+                        ${getTypeBadge(type)} ${dueLabel(e)}
                         ${e.note ? `<button class="note-chip ${openNotes.has(e.id) ? 'open' : ''}" onclick="toggleNote('${e.id}')" title="Mostra / nascondi la nota">📝 ${openNotes.has(e.id) ? 'nascondi nota' : 'nota'}</button>` : ''}
                       </div>
+                      ${isQuickRenaming ? `
+                        <div class="quick-title-edit">
+                          <input type="text" id="quick-title-${e.id}" value="${escapeHtml(e.title)}" onkeydown="if(event.key==='Enter'){event.preventDefault();saveQuickRename('${e.id}');}else if(event.key==='Escape'){cancelQuickRename();}" />
+                          <button type="button" class="primary small" onclick="saveQuickRename('${e.id}')">Salva nome</button>
+                          <button type="button" class="small" onclick="cancelQuickRename()">Annulla</button>
+                        </div>
+                      ` : ''}
                       ${e.note && openNotes.has(e.id) ? `<div class="ex-note">${escapeHtml(e.note)}</div>` : ''}
                     </div>
                     <div class="ex-controls">
@@ -3314,6 +3727,15 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
                   </div>
                 `;
               }).join('')}
+              <form class="chapter-quick-add" onsubmit="addExerciseInChapter(event, '${escapeJsStr(g.file)}', '${escapeJsStr(g.chapter)}', '${escapeJsStr(g.key)}')">
+                <select class="chap-new-type" aria-label="Tipo nuovo elemento">
+                  <option value="exercise">🛠️ Esercizio</option>
+                  <option value="theory">📖 Teoria</option>
+                </select>
+                <input type="text" class="chap-new-title" placeholder="Nuovo esercizio in ${escapeHtml(g.chapter)}..." required />
+                <input type="text" class="chap-new-sol sol-quick-inp" placeholder="Soluzione LaTeX (opz.)..." />
+                <button type="submit" class="primary small">+ Aggiungi qui</button>
+              </form>
             </div>
           </div>
         `;
@@ -3463,6 +3885,7 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
       selectedIds.delete(id);
       visibleSolutions.delete(id);
       if (editingExerciseId === id) editingExerciseId = null;
+      if (quickRenamingId === id) quickRenamingId = null;
       saveData();
       renderFullTable();
     }
@@ -3526,6 +3949,7 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
       exercises = exercises.filter(ex => !selectedIds.has(ex.id));
       selectedIds.forEach(id => visibleSolutions.delete(id));
       if (editingExerciseId && selectedIds.has(editingExerciseId)) editingExerciseId = null;
+      if (quickRenamingId && selectedIds.has(quickRenamingId)) quickRenamingId = null;
       selectedIds.clear();
       saveData();
       renderFullTable();
@@ -3547,6 +3971,7 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
       selectedIds.delete(id);
       visibleSolutions.delete(id);
       if (editingExerciseId === id) editingExerciseId = null;
+      if (quickRenamingId === id) quickRenamingId = null;
       saveData();
       renderList();
     }
@@ -3729,6 +4154,8 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
           selectedIds.clear();
           visibleSolutions.clear();
           editingExerciseId = null;
+          quickRenamingId = null;
+          renamingChapterKey = null;
           saveData();
           renderList();
           renderDashboardCalendar();
@@ -3755,6 +4182,8 @@ Esempio domanda con formula $\alpha + \beta = 1$ :: Esempio risposta con formula
         selectedIds.clear();
         visibleSolutions.clear();
         editingExerciseId = null;
+        quickRenamingId = null;
+        renamingChapterKey = null;
         saveData();
         renderList();
         if (document.getElementById('view-full').classList.contains('active')) renderFullTable();
